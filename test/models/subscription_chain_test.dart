@@ -13,6 +13,50 @@ void main() {
   const second = Socks5Exit(name: 'Second', server: '2001:db8::1', port: 8888);
   const third = Socks5Exit(server: 'third.test', port: 1234);
 
+  test('old subscriptions merge once and keep the current exit and switch', () {
+    const config = Config(currentProfileId: 2, themeProps: ThemeProps());
+    const a = SubscriptionChain(exits: [first, second]);
+    const b = SubscriptionChain(exits: [second, third], selectedIndex: 1);
+    final profiles = [
+      Profile.normal().copyWith(
+        id: 1,
+        overrides: const ProfileOverrides(subscriptionChain: a),
+      ),
+      Profile.normal().copyWith(
+        id: 2,
+        overrides: const ProfileOverrides(subscriptionChain: b),
+      ),
+    ];
+    final migrated = migrateProfileExits(config, profiles);
+    final saved = migrated.config.subscriptionChain;
+    expect(saved.exits, [first, second, third]);
+    expect(saved.active, third);
+    expect(migrated.profiles.map((p) => p.overrides.subscriptionChain), [
+      null,
+      null,
+    ]);
+    expect(
+      migrateProfileExits(migrated.config, profiles).config,
+      migrated.config,
+    );
+    expect(
+      migrateProfileExits(
+        config.copyWith(currentProfileId: 3),
+        profiles,
+      ).config.subscriptionChain.active,
+      isNull,
+    );
+    expect(
+      migrateProfileExits(
+        migrated.config.copyWith(
+          subscriptionChain: saved.copyWith(enabled: false),
+        ),
+        profiles,
+      ).config.subscriptionChain.active,
+      isNull,
+    );
+  });
+
   test('a saved single exit migrates without losing credentials or switch', () {
     expect(ProfileOverrides.fromJson({}).subscriptionChain, isNull);
     for (final enabled in [true, false]) {

@@ -147,6 +147,9 @@ IpQualitySourceStatus _statusOf(Object error) {
 
 String _urlOf(IpQualitySource source, String ip) {
   return switch (source) {
+    IpQualitySource.ipPure => throw StateError(
+      'IPPure requires a routed probe',
+    ),
     IpQualitySource.identMe => 'https://ident.me/json',
     // ip-api.com serves HTTPS only on its paid plan.
     IpQualitySource.ipApiCom =>
@@ -160,6 +163,7 @@ String _urlOf(IpQualitySource source, String ip) {
 
 _Answer? _parse(IpQualitySource source, String ip, Map<String, dynamic> json) {
   return switch (source) {
+    IpQualitySource.ipPure => null,
     IpQualitySource.identMe => _fromIdentMe(ip, json),
     IpQualitySource.ipApiCom => _fromIpApiCom(ip, json),
     IpQualitySource.ipQuery => _fromIpQuery(ip, json),

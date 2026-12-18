@@ -1,8 +1,10 @@
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/ip_quality.dart';
+import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,9 +29,19 @@ class _IpQualitySheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final localizations = context.appLocalizations;
-    final isLoading = ref.watch(
-      ipQualityProvider(ip).select((result) => result.isLoading),
+    final (loading, fromProbe) = ref.watch(
+      ipQualityProvider(ip).select(
+        (result) => (result.isLoading, result.value?.fromIpPure == true),
+      ),
     );
+    final isLoading =
+        loading ||
+        (fromProbe &&
+            ref.watch(
+              outboundIpProbeProvider.select(
+                (state) => state.isLoading(routedOutbound),
+              ),
+            ));
     return Scaffold(
       title: localizations.outboundIp,
       actions: [
@@ -38,7 +50,15 @@ class _IpQualitySheet extends ConsumerWidget {
             glyph: AppGlyphs.refresh,
             tooltip: localizations.ipQualityRetry,
             isLoading: isLoading,
-            onPressed: () => ref.invalidate(ipQualityProvider(ip)),
+            onPressed: () {
+              if (fromProbe) {
+                ref.read(outboundIpProbeProvider.notifier).refresh(const [
+                  routedOutbound,
+                ]);
+              } else {
+                ref.invalidate(ipQualityProvider(ip));
+              }
+            },
           ),
         ),
       ],
@@ -90,7 +110,30 @@ class _IpQualityDetail extends ConsumerWidget {
       children: [
         const SizedBox(height: infoSectionContentGap),
         IpScoreDial(quality: quality, failed: failed),
-        if (!failed) IpScoreBreakdown(quality: quality),
+        if (quality != null && quality.fromIpPure)
+          generateSection(
+            title: localizations.ipScoreBreakdown,
+            items: [
+              DetailRow(
+                title: localizations.ipType,
+                value: Text(
+                  [
+                    quality.type.label(context),
+                    if (quality.isBroadcast case final broadcast?)
+                      broadcast
+                          ? localizations.ipBroadcast
+                          : localizations.ipNative,
+                  ].join(' · '),
+                ),
+              ),
+              DetailRow(
+                title: localizations.ipPureRisk,
+                value: Text(quality.fraudScore?.toString() ?? '—'),
+              ),
+            ],
+          )
+        else if (!failed)
+          IpScoreBreakdown(quality: quality),
         generateSection(
           title: localizations.network,
           items: [

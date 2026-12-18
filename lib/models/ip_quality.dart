@@ -30,6 +30,8 @@ abstract class IpQuality with _$IpQuality {
     required List<IpSourceReport> reports,
     String? organization,
     int? asn,
+    int? fraudScore,
+    bool? isBroadcast,
   }) = _IpQuality;
 
   factory IpQuality.fromJson(Map<String, Object?> json) =>
@@ -41,6 +43,9 @@ typedef IpFlagTally = ({int hits, int reporters});
 typedef IpDeduction = ({IpFlag? flag, int points});
 
 extension IpQualityExt on IpQuality {
+  bool get fromIpPure =>
+      reports.any((report) => report.source == IpQualitySource.ipPure);
+
   IpFlagTally tallyOf(IpFlag flag) {
     final answers = [
       for (final report in reports)
@@ -58,6 +63,7 @@ extension IpQualityExt on IpQuality {
   }
 
   List<IpDeduction> get deductions {
+    if (fromIpPure) return const [];
     final typePoints = switch (type) {
       IpType.residential || IpType.mobile => 0,
       IpType.business => 10,
@@ -79,9 +85,13 @@ extension IpQualityExt on IpQuality {
     ];
   }
 
-  /// 100 is cleanest. Null unless some source reports VPN, proxy and Tor, as
-  /// an address nobody checked would otherwise score as a clean one.
+  /// The app scores cleanliness, while IPPure reports risk. Neither a missing
+  /// risk score nor missing VPN/proxy/Tor data is evidence of a clean IP.
   int? get score {
+    if (fromIpPure) {
+      final risk = fraudScore;
+      return risk != null && risk >= 0 && risk <= 100 ? 100 - risk : null;
+    }
     final checked = reports.any(
       (report) =>
           report.vpn != null && report.proxy != null && report.tor != null,

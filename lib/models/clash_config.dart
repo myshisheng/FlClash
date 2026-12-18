@@ -2048,6 +2048,11 @@ abstract class SubscriptionChain with _$SubscriptionChain {
 
   Socks5Exit? get active => enabled ? selected : null;
 
+  SubscriptionChain? get effective => switch (active) {
+    final exit? => SubscriptionChain(exits: [exit.copyWith(name: '')]),
+    null => null,
+  };
+
   SubscriptionChain add(Socks5Exit value) => exits.isEmpty
       ? SubscriptionChain(exits: [value])
       : copyWith(exits: [...exits, value]);

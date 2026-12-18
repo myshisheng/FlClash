@@ -25,17 +25,18 @@ void main() {
   const first = SubscriptionChain(exits: [exit]);
   const second = Socks5Exit(name: 'Work', server: 'work.test', port: 1081);
 
-  Future<void> pump(WidgetTester tester, [SubscriptionChain? chain]) async {
+  Future<void> pump(
+    WidgetTester tester, [
+    SubscriptionChain chain = const SubscriptionChain(),
+  ]) async {
     tester.view.physicalSize = const Size(1200, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final profile = Profile.normal(
-      url: 'https://example.com',
-    ).copyWith(id: 1, overrides: ProfileOverrides(subscriptionChain: chain));
     container = ProviderContainer(
       overrides: [
-        profilesProvider.overrideWith(() => TestProfiles([profile])),
+        profilesProvider.overrideWith(TestProfiles.new),
+        subscriptionChainProvider.overrideWithBuild((_, _) => chain),
       ],
     );
     addTearDown(container.dispose);
@@ -45,18 +46,14 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: const TestApp(
-          child: ProfileIdProvider(
-            profileId: 1,
-            child: CustomScrollView(slivers: [SubscriptionChainContent()]),
-          ),
+          child: CustomScrollView(slivers: [SubscriptionChainContent()]),
         ),
       ),
     );
     await tester.pumpAndSettle();
   }
 
-  SubscriptionChain? saved() =>
-      container.read(profilesProvider).single.overrides.subscriptionChain;
+  SubscriptionChain saved() => container.read(subscriptionChainProvider);
 
   Finder field(String title) => find.descendant(
     of: find.widgetWithText(FormRow, title),
@@ -86,7 +83,7 @@ void main() {
     await pump(tester);
     final l = currentAppLocalizations;
     await tap(tester, l.socks5Exit);
-    expect(saved(), isNull);
+    expect(saved().exits, isEmpty);
     await tester.enterText(field(l.server), ' exit.test ');
     await tester.enterText(field(l.port), '1080');
     await tester.enterText(field(l.username), 'user');
@@ -119,13 +116,13 @@ void main() {
     expect(find.text(second.address), findsOneWidget);
     expect(selections(tester), [true, false]);
     await tap(tester, second.name);
-    expect(saved()!.selected, second);
-    expect(saved()!.active, isNull);
+    expect(saved().selected, second);
+    expect(saved().active, isNull);
     expect(selections(tester), [false, true]);
     await tap(tester, l.socks5Exit);
-    expect(saved()!.active, second);
+    expect(saved().active, second);
     await tap(tester, exit.address);
-    expect(saved()!.active, exit);
+    expect(saved().active, exit);
     expect(selections(tester), [true, false]);
     expect(find.text('secret'), findsNothing);
   });
@@ -137,8 +134,8 @@ void main() {
     expect(tester.widget<EditableText>(field(l.name)).controller.text, 'Work');
     await tester.enterText(field(l.name), 'Travel');
     await tap(tester, l.save);
-    expect(saved()!.exits, [exit, second.copyWith(name: 'Travel')]);
-    expect(saved()!.active, exit);
+    expect(saved().exits, [exit, second.copyWith(name: 'Travel')]);
+    expect(saved().active, exit);
     expect(selections(tester), [true, false]);
   });
 
@@ -149,36 +146,32 @@ void main() {
     expect(selections(tester), [false]);
     expect(tester.widget<Switch>(find.byType(Switch)).onChanged, isNull);
     await tap(tester, exit.address);
-    expect(saved()!.selected, exit);
-    expect(saved()!.enabled, isFalse);
+    expect(saved().selected, exit);
+    expect(saved().enabled, isFalse);
     await tap(tester, currentAppLocalizations.socks5Exit);
-    expect(saved()!.active, exit);
+    expect(saved().active, exit);
   });
 
-  testWidgets('the quick picker delegates changes and closes on selection', (
+  testWidgets('the quick picker and extension share the same selection', (
     tester,
   ) async {
     final initial = first.add(second).copyWith(enabled: false);
     await pump(tester, initial);
-    final changes = <SubscriptionChain?>[];
     final navigator = Navigator.of(
       tester.element(find.byType(SubscriptionChainContent)),
     );
     final closed = navigator.push<void>(
       PageRouteBuilder<void>(
-        pageBuilder: (_, _, _) => ProfileIdProvider(
-          profileId: 1,
-          child: CustomScrollView(
-            slivers: [SubscriptionChainContent(onChanged: changes.add)],
-          ),
+        pageBuilder: (_, _, _) => const CustomScrollView(
+          slivers: [SubscriptionChainContent(picker: true)],
         ),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.byType(Switch), findsNothing);
     await tap(tester, second.name);
-    expect(changes, [initial.select(1)]);
-    expect(saved(), initial);
+    expect(saved(), initial.select(1));
+    expect(selections(tester), [false, true]);
     expect(find.byType(Switch), findsOneWidget);
     await closed;
   });
@@ -190,7 +183,7 @@ void main() {
     final l = currentAppLocalizations;
     await edit(tester, index: 1);
     await tap(tester, l.delete);
-    expect(saved()!.active, second);
+    expect(saved().active, second);
     await tester.tap(find.text(l.delete).last);
     await tester.pumpAndSettle();
     expect(saved(), first.copyWith(enabled: false));
@@ -218,11 +211,11 @@ void main() {
     await tester.enterText(field(l.username), 'é' * 128);
     await tap(tester, l.save);
     expect(find.text(l.socks5AuthLength), findsOneWidget);
-    expect(saved(), isNull);
+    expect(saved().exits, isEmpty);
     await tester.enterText(field(l.username), '');
     await tester.enterText(field(l.password), '');
     await tap(tester, l.save);
-    expect(saved()!.active, const Socks5Exit(server: 'exit.test', port: 1080));
+    expect(saved().active, const Socks5Exit(server: 'exit.test', port: 1080));
   });
 
   testWidgets('editing a disabled exit does not enable it, delete clears it', (
@@ -233,15 +226,15 @@ void main() {
     await edit(tester);
     await tester.enterText(field(l.server), '::1');
     await tap(tester, l.save);
-    expect(saved()!.selected, exit.copyWith(server: '::1'));
-    expect(saved()!.enabled, isFalse);
+    expect(saved().selected, exit.copyWith(server: '::1'));
+    expect(saved().enabled, isFalse);
     expect(find.text('[::1]:1080'), findsOneWidget);
     await edit(tester);
     await tap(tester, l.delete);
-    expect(saved(), isNotNull);
+    expect(saved().exits, isNotEmpty);
     await tester.tap(find.text(l.delete).last);
     await tester.pumpAndSettle();
-    expect(saved(), isNull);
+    expect(saved().exits, isEmpty);
     expect(find.text(l.server), findsNothing);
   });
 }

@@ -1,10 +1,5 @@
-import 'dart:async';
-
 import 'package:fl_clash/common/common.dart';
-import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
-import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/layout.dart';
 import 'package:fl_clash/views/profiles/extend/subscription_chain.dart';
@@ -13,67 +8,24 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'card.dart';
-import 'profile_detail.dart';
 
-void _save(WidgetRef ref, int id, SubscriptionChain? value) {
-  final current = ref.read(currentProfileProvider);
-  if (current == null ||
-      current.id != id ||
-      current.type == ProfileType.custom) {
-    return;
+Future<void> _choose(BuildContext context, WidgetRef ref) {
+  if (ref.read(subscriptionChainProvider).exits.isEmpty) {
+    return addSocks5Exit(context, ref);
   }
-  final effective = profileOverridesProvider(
-    id,
-  ).select((o) => o.subscriptionChain);
-  final previous = ref.read(effective);
-  ref
-      .read(profilesProvider.notifier)
-      .updateProfile(
-        id,
-        (profile) => profile.copyWith.overrides(subscriptionChain: value),
-      );
-  if (previous != ref.read(effective)) {
-    unawaited(
-      globalState.safeRun(ref.read(setupActionProvider.notifier).applyProfile),
-    );
-  }
-}
-
-Future<void> _choose(BuildContext context, WidgetRef ref, int id) async {
-  final profile = ref.read(profileProvider(id));
-  if (profile?.overrides.subscriptionChain?.exits.isNotEmpty != true) {
-    final result = await showSocks5ExitForm(context);
-    final exit = result?.exit;
-    if (context.mounted && exit != null) {
-      final chain = ref.read(profileProvider(id))?.overrides.subscriptionChain;
-      _save(ref, id, (chain ?? const SubscriptionChain()).add(exit));
-    }
-    return;
-  }
-
-  await showSheet<void>(
+  return showSheet<void>(
     context: context,
     props: nestedPagedSheetProps,
-    builder: (context) => ProfileIdProvider(
-      profileId: id,
-      child: Scaffold(
-        title: context.appLocalizations.selectSocks5Exit,
-        body: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: SizedBox(height: context.sectionsTopPadding),
-            ),
-            Consumer(
-              builder: (context, ref, _) => SubscriptionChainContent(
-                onChanged: (value) {
-                  _save(ref, id, value);
-                  if (value == null) Navigator.of(context).pop();
-                },
-              ),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: context.bottomInset)),
-          ],
-        ),
+    builder: (context) => Scaffold(
+      title: context.appLocalizations.selectSocks5Exit,
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(height: context.sectionsTopPadding),
+          ),
+          const SubscriptionChainContent(picker: true),
+          SliverToBoxAdapter(child: SizedBox(height: context.bottomInset)),
+        ],
       ),
     ),
   );
@@ -86,32 +38,21 @@ class Socks5ExitCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final density = DashboardDensityScope.of(context);
-    final (id, chain) = ref.watch(
-      currentProfileProvider.select(
-        (p) => p == null || p.type == ProfileType.custom
-            ? (null, null)
-            : (p.id, p.overrides.subscriptionChain),
+    final (name, empty, enabled) = ref.watch(
+      subscriptionChainProvider.select(
+        (chain) =>
+            (chain.selected?.label, chain.exits.isEmpty, chain.active != null),
       ),
     );
-    final subtitle = id == null
-        ? l.socks5ExitProfileRequired
-        : chain?.selected?.label ??
-              (chain?.exits.isNotEmpty == true
-                  ? l.selectSocks5Exit
-                  : l.addSocks5Exit);
-    void open() {
-      if (id == null) {
-        showProfilesSheet(context);
+    final subtitle = name ?? (empty ? l.addSocks5Exit : l.selectSocks5Exit);
+    void toggle(bool value) {
+      final chain = ref.read(subscriptionChainProvider);
+      if (chain.selected == null) {
+        _choose(context, ref);
       } else {
-        unawaited(_choose(context, ref, id));
-      }
-    }
-
-    void toggle(bool enabled) {
-      if (id == null || chain == null || chain.selected == null) {
-        open();
-      } else {
-        _save(ref, id, chain.copyWith(enabled: enabled));
+        ref
+            .read(profilesActionProvider.notifier)
+            .saveSubscriptionChain(chain.copyWith(enabled: value));
       }
     }
 
@@ -136,9 +77,9 @@ class Socks5ExitCard extends ConsumerWidget {
             glyph: AppGlyphs.link,
             title: l.socks5Exit,
             subtitle: subtitle,
-            value: chain?.active != null,
-            onTap: open,
-            onChanged: id == null ? null : toggle,
+            value: enabled,
+            onTap: () => _choose(context, ref),
+            onChanged: toggle,
             iconSize: size,
             padding: padding,
             color: Colors.transparent,

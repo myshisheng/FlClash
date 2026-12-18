@@ -1421,7 +1421,7 @@ void main() {
     );
   });
 
-  test('only enabled ordinary profiles apply their SOCKS5 chain', () {
+  test('all profiles use only the active global SOCKS5 exit', () {
     const primary = Socks5Exit(
       name: 'Primary',
       server: 'hop.example.com',
@@ -1431,7 +1431,9 @@ void main() {
     );
     const backup = Socks5Exit(server: 'backup.test', port: 1081);
     const chain = SubscriptionChain(exits: [backup, primary], selectedIndex: 1);
-    const overrides = ProfileOverrides(subscriptionChain: chain);
+    const overrides = ProfileOverrides(
+      subscriptionChain: SubscriptionChain(exits: [backup]),
+    );
     final subscription = Profile.normal(
       url: 'https://example.com/sub',
     ).copyWith(overrides: overrides);
@@ -1439,32 +1441,36 @@ void main() {
     final custom = Profile.custom().copyWith(overrides: overrides);
     final profiles = _profiles(container)
       ..replace([subscription, file, custom]);
+    final shared = container.read(subscriptionChainProvider.notifier);
     SubscriptionChain? active(Profile profile) =>
         container.read(profileOverridesProvider(profile.id)).subscriptionChain;
 
     final effective = SubscriptionChain(exits: [primary.copyWith(name: '')]);
-    expect(active(subscription), effective);
-    expect(active(file), effective);
-    expect(active(custom), isNull);
-    profiles.put(
-      subscription.copyWith.overrides(
-        subscriptionChain: chain
-            .replace(0, backup.copyWith(port: 2048))
-            .replace(1, primary.copyWith(name: 'Renamed')),
-      ),
-    );
-    expect(active(subscription), effective);
-    profiles.put(
-      subscription.copyWith.overrides(subscriptionChain: chain.select(0)),
-    );
-    expect(active(subscription), const SubscriptionChain(exits: [backup]));
-    profiles.put(
-      subscription.copyWith.overrides(
-        subscriptionChain: chain.copyWith(enabled: false),
-      ),
-    );
     expect(active(subscription), isNull);
+    shared.value = chain;
+    expect(active(subscription), effective);
     expect(active(file), effective);
+    expect(active(custom), effective);
+    expect(
+      container.read(profileOverridesProvider(null)).subscriptionChain,
+      isNull,
+    );
+    final added = Profile.normal(
+      url: 'https://example.test/new',
+    ).copyWith(id: 572);
+    profiles.put(added);
+    expect(active(added), effective);
+    shared.value = chain
+        .replace(0, backup.copyWith(port: 2048))
+        .replace(1, primary.copyWith(name: 'Renamed'));
+    expect(active(subscription), effective);
+    shared.value = chain.select(0);
+    expect(active(subscription), const SubscriptionChain(exits: [backup]));
+    shared.value = chain.copyWith(enabled: false);
+    expect(active(subscription), isNull);
+    expect(active(file), isNull);
+    expect(active(custom), isNull);
+    expect(active(added), isNull);
   });
 
   test(

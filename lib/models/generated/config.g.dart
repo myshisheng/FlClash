@@ -633,6 +633,11 @@ _Config _$ConfigFromJson(Map<String, dynamic> json) => _Config(
       : PatchClashConfig.fromJson(
           json['patchClashConfig'] as Map<String, dynamic>,
         ),
+  subscriptionChain: json['subscriptionChain'] == null
+      ? const SubscriptionChain()
+      : SubscriptionChain.fromJson(
+          json['subscriptionChain'] as Map<String, dynamic>,
+        ),
   excludeSSIDs:
       (json['excludeSSIDs'] as List<dynamic>?)
           ?.map((e) => e as String)
@@ -654,6 +659,7 @@ Map<String, dynamic> _$ConfigToJson(_Config instance) => <String, dynamic>{
   'proxiesStyleProps': instance.proxiesStyleProps,
   'windowGeometry': instance.windowProps,
   'patchClashConfig': instance.patchClashConfig,
+  'subscriptionChain': instance.subscriptionChain,
   'excludeSSIDs': instance.excludeSSIDs,
   'tailscale': instance.tailscale,
 };

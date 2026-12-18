@@ -56,11 +56,6 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
         profileId,
       ).select((state) => (state?.scriptId, state?.exitTargets)),
     );
-    final chain = ref.watch(
-      profileOverridesProvider(
-        profileId,
-      ).select((state) => state.subscriptionChain),
-    );
     final rules = ref.watch(profileRulesProvider(profileId)).value;
     final disabledRuleIds = ref
         .watch(profileDisabledRuleIdsProvider(profileId))
@@ -68,7 +63,7 @@ class _ExtendViewState extends ConsumerState<ExtendView> {
     if (rules == null || disabledRuleIds == null) {
       return null;
     }
-    return [profile, chain, rules, disabledRuleIds];
+    return [profile, rules, disabledRuleIds];
   }
 
   Future<void> _handleApplyNow(List<Object?> inputs) async {

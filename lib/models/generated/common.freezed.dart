@@ -4407,7 +4407,7 @@ as String,
 /// @nodoc
 mixin _$IpInfo {
 
- String get ip; String get countryCode;
+ String get ip; String get countryCode; String? get country; IpQuality? get quality;
 /// Create a copy of IpInfo
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4419,20 +4419,20 @@ $IpInfoCopyWith<IpInfo> get copyWith => _$IpInfoCopyWithImpl<IpInfo>(this as IpI
 @override
 bool operator ==(Object other) {
   final _this = this as IpInfo;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is IpInfo&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.countryCode, _this.countryCode) || other.countryCode == _this.countryCode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IpInfo&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.countryCode, _this.countryCode) || other.countryCode == _this.countryCode)&&(identical(other.country, _this.country) || other.country == _this.country)&&(identical(other.quality, _this.quality) || other.quality == _this.quality));
 }
 
 
 @override
 int get hashCode {
   final _this = this as IpInfo;
-  return Object.hash(runtimeType,_this.ip,_this.countryCode);
+  return Object.hash(runtimeType,_this.ip,_this.countryCode,_this.country,_this.quality);
 }
 
 @override
 String toString() {
   final _this = this as IpInfo;
-  return 'IpInfo(ip: ${_this.ip}, countryCode: ${_this.countryCode})';
+  return 'IpInfo(ip: ${_this.ip}, countryCode: ${_this.countryCode}, country: ${_this.country}, quality: ${_this.quality})';
 }
 
 
@@ -4443,11 +4443,11 @@ abstract mixin class $IpInfoCopyWith<$Res>  {
   factory $IpInfoCopyWith(IpInfo value, $Res Function(IpInfo) _then) = _$IpInfoCopyWithImpl;
 @useResult
 $Res call({
- String ip, String countryCode
+ String ip, String countryCode, String? country, IpQuality? quality
 });
 
 
-
+$IpQualityCopyWith<$Res>? get quality;
 
 }
 /// @nodoc
@@ -4460,14 +4460,28 @@ class _$IpInfoCopyWithImpl<$Res>
 
 /// Create a copy of IpInfo
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ip = null,Object? countryCode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ip = null,Object? countryCode = null,Object? country = freezed,Object? quality = freezed,}) {
   return _then(IpInfo(
 ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,countryCode: null == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable
-as String,
+as String,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,quality: freezed == quality ? _self.quality : quality // ignore: cast_nullable_to_non_nullable
+as IpQuality?,
   ));
 }
+/// Create a copy of IpInfo
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IpQualityCopyWith<$Res>? get quality {
+    if (_self.quality == null) {
+    return null;
+  }
 
+  return $IpQualityCopyWith<$Res>(_self.quality!, (value) {
+    return _then(_self.copyWith(quality: value));
+  });
+}
 }
 
 
@@ -4549,10 +4563,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ip,  String countryCode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ip,  String countryCode,  String? country,  IpQuality? quality)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _IpInfo() when $default != null:
-return $default(_that.ip,_that.countryCode);case _:
+return $default(_that.ip,_that.countryCode,_that.country,_that.quality);case _:
   return orElse();
 
 }
@@ -4570,10 +4584,10 @@ return $default(_that.ip,_that.countryCode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ip,  String countryCode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ip,  String countryCode,  String? country,  IpQuality? quality)  $default,) {final _that = this;
 switch (_that) {
 case _IpInfo():
-return $default(_that.ip,_that.countryCode);case _:
+return $default(_that.ip,_that.countryCode,_that.country,_that.quality);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -4590,10 +4604,10 @@ return $default(_that.ip,_that.countryCode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ip,  String countryCode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ip,  String countryCode,  String? country,  IpQuality? quality)?  $default,) {final _that = this;
 switch (_that) {
 case _IpInfo() when $default != null:
-return $default(_that.ip,_that.countryCode);case _:
+return $default(_that.ip,_that.countryCode,_that.country,_that.quality);case _:
   return null;
 
 }
@@ -4605,11 +4619,13 @@ return $default(_that.ip,_that.countryCode);case _:
 
 
 class _IpInfo implements IpInfo {
-  const _IpInfo({required this.ip, required this.countryCode});
+  const _IpInfo({required this.ip, required this.countryCode, this.country, this.quality});
   
 
 @override final  String ip;
 @override final  String countryCode;
+@override final  String? country;
+@override final  IpQuality? quality;
 
 /// Create a copy of IpInfo
 /// with the given fields replaced by the non-null parameter values.
@@ -4621,18 +4637,18 @@ _$IpInfoCopyWith<_IpInfo> get copyWith => __$IpInfoCopyWithImpl<_IpInfo>(this, _
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IpInfo&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.countryCode, countryCode) || other.countryCode == countryCode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IpInfo&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.countryCode, countryCode) || other.countryCode == countryCode)&&(identical(other.country, country) || other.country == country)&&(identical(other.quality, quality) || other.quality == quality));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ip,countryCode);
+    return Object.hash(runtimeType,ip,countryCode,country,quality);
 }
 
 @override
 String toString() {
-    return 'IpInfo(ip: $ip, countryCode: $countryCode)';
+    return 'IpInfo(ip: $ip, countryCode: $countryCode, country: $country, quality: $quality)';
 }
 
 
@@ -4643,11 +4659,11 @@ abstract mixin class _$IpInfoCopyWith<$Res> implements $IpInfoCopyWith<$Res> {
   factory _$IpInfoCopyWith(_IpInfo value, $Res Function(_IpInfo) _then) = __$IpInfoCopyWithImpl;
 @override @useResult
 $Res call({
- String ip, String countryCode
+ String ip, String countryCode, String? country, IpQuality? quality
 });
 
 
-
+@override $IpQualityCopyWith<$Res>? get quality;
 
 }
 /// @nodoc
@@ -4660,15 +4676,29 @@ class __$IpInfoCopyWithImpl<$Res>
 
 /// Create a copy of IpInfo
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ip = null,Object? countryCode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ip = null,Object? countryCode = null,Object? country = freezed,Object? quality = freezed,}) {
   return _then(_IpInfo(
 ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,countryCode: null == countryCode ? _self.countryCode : countryCode // ignore: cast_nullable_to_non_nullable
-as String,
+as String,country: freezed == country ? _self.country : country // ignore: cast_nullable_to_non_nullable
+as String?,quality: freezed == quality ? _self.quality : quality // ignore: cast_nullable_to_non_nullable
+as IpQuality?,
   ));
 }
 
+/// Create a copy of IpInfo
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$IpQualityCopyWith<$Res>? get quality {
+    if (_self.quality == null) {
+    return null;
+  }
 
+  return $IpQualityCopyWith<$Res>(_self.quality!, (value) {
+    return _then(_self.copyWith(quality: value));
+  });
+}
 }
 
 

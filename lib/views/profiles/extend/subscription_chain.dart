@@ -10,49 +10,44 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class SubscriptionChainContent extends ConsumerWidget {
-  const SubscriptionChainContent({super.key, this.onChanged});
+Future<void> addSocks5Exit(BuildContext context, WidgetRef ref) async {
+  final result = await _showSocks5ExitForm(context);
+  final exit = result?.exit;
+  if (!context.mounted || exit == null) return;
+  final chain = ref.read(subscriptionChainProvider);
+  ref
+      .read(profilesActionProvider.notifier)
+      .saveSubscriptionChain(chain.add(exit));
+}
 
-  final ValueChanged<SubscriptionChain?>? onChanged;
+class SubscriptionChainContent extends ConsumerWidget {
+  const SubscriptionChainContent({super.key, this.picker = false});
+
+  final bool picker;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
-    final profileId = ProfileIdProvider.of(context)!.profileId;
-    final provider = profileProvider(
-      profileId,
-    ).select((state) => state?.overrides.subscriptionChain);
-    final chain = ref.watch(provider) ?? const SubscriptionChain();
-    final quickChange = onChanged;
+    final chain = ref.watch(subscriptionChainProvider);
 
     void update(SubscriptionChain? value) {
-      if (quickChange != null) {
-        quickChange(value);
-        return;
-      }
-      ref
-          .read(profilesProvider.notifier)
-          .updateProfile(
-            profileId,
-            (profile) => profile.copyWith.overrides(subscriptionChain: value),
-          );
+      ref.read(profilesActionProvider.notifier).saveSubscriptionChain(value);
+      if (picker && value == null) Navigator.of(context).pop();
     }
 
-    void applyEdit(int? index, Socks5Exit? exit) {
-      final current = ref.read(provider) ?? const SubscriptionChain();
-      if (index == null) {
-        if (exit != null) update(current.add(exit));
-      } else if (current.exits.elementAtOrNull(index) == chain.exits[index]) {
+    void applyEdit(int index, Socks5Exit? exit) {
+      final current = ref.read(subscriptionChainProvider);
+      if (current.exits.elementAtOrNull(index) == chain.exits[index]) {
         update(
           exit == null ? current.remove(index) : current.replace(index, exit),
         );
       }
     }
 
-    Future<void> edit([int? index]) async {
-      final result = await showSocks5ExitForm(
+    Future<void> edit(int index) async {
+      final result = await _showSocks5ExitForm(
         context,
-        exit: index == null ? null : chain.exits[index],
+        exit: chain.exits[index],
       );
       if (result != null && context.mounted) {
         applyEdit(index, result.exit);
@@ -61,7 +56,7 @@ class SubscriptionChainContent extends ConsumerWidget {
 
     void toggle(bool enabled) {
       if (chain.exits.isEmpty) {
-        edit();
+        addSocks5Exit(context, ref);
       } else {
         update(chain.copyWith(enabled: enabled));
       }
@@ -76,10 +71,10 @@ class SubscriptionChainContent extends ConsumerWidget {
           IconButtonData(
             glyph: AppGlyphs.addCircle,
             tooltip: l.addSocks5Exit,
-            onPressed: edit,
+            onPressed: () => addSocks5Exit(context, ref),
           ),
         ],
-        items: [if (quickChange == null) null, ...chain.exits.indexed],
+        items: [if (!picker) null, ...chain.exits.indexed],
         itemBuilder: (item) {
           if (item == null) {
             return ListItem.toggle(
@@ -96,7 +91,7 @@ class SubscriptionChainContent extends ConsumerWidget {
             selected: index == chain.selectedIndex,
             onSelect: () {
               update(chain.select(index));
-              if (quickChange != null) Navigator.of(context).pop();
+              if (picker) Navigator.of(context).pop();
             },
             onEdit: () => edit(index),
             onDelete: () async {
@@ -167,7 +162,7 @@ Future<bool> _confirmDelete(BuildContext context, Socks5Exit exit) async {
       true;
 }
 
-Future<({Socks5Exit? exit})?> showSocks5ExitForm(
+Future<({Socks5Exit? exit})?> _showSocks5ExitForm(
   BuildContext context, {
   Socks5Exit? exit,
 }) => showFormSheet<({Socks5Exit? exit})>(

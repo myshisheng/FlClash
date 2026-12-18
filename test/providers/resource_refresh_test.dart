@@ -463,10 +463,7 @@ void main() {
           enabled: false,
         );
         await during(batch(), () async {
-          profiles.updateProfile(
-            remote.id,
-            (profile) => profile.copyWith.overrides(subscriptionChain: chain),
-          );
+          action.saveSubscriptionChain(chain);
         });
 
         expect(await file.readAsString(), 'stale');
@@ -474,7 +471,10 @@ void main() {
         await store.profilesDao.setAll([saved()!]);
         await reopen();
         final restored = await store.profilesDao.get(remote.id);
-        expect(restored!.overrides.subscriptionChain, chain);
+        expect(restored!.overrides.subscriptionChain, isNull);
+        expect(container.read(subscriptionChainProvider), chain);
+        final json = jsonDecode(jsonEncode(container.read(configProvider)));
+        expect(Config.fromJson(json).subscriptionChain, chain);
       },
     );
 

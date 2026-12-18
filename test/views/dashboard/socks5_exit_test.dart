@@ -46,7 +46,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
-    SubscriptionChain? chain = exits,
+    SubscriptionChain chain = exits,
     DashboardDensity density = DashboardDensity.mobile,
   }) async {
     final mobile = !density.isDesktop;
@@ -55,12 +55,11 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final profile = Profile.normal(
-      url: 'https://example.test',
-    ).copyWith(id: 1, overrides: ProfileOverrides(subscriptionChain: chain));
+    final profile = Profile.normal(url: 'https://example.test').copyWith(id: 1);
     setup = _Setup();
     container = ProviderContainer(
       overrides: [
+        subscriptionChainProvider.overrideWithBuild((_, _) => chain),
         profilesProvider.overrideWith(
           () => TestProfiles([
             profile,
@@ -72,6 +71,7 @@ void main() {
     );
     addTearDown(container.dispose);
     globalState.container = container;
+    container.listen(profilesProvider, (_, _) {});
     container.listen(currentProfileIdProvider, (_, _) {});
     container.read(currentProfileIdProvider.notifier).value = 1;
     container.read(viewSizeProvider.notifier).value = size;
@@ -100,8 +100,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  SubscriptionChain? saved() =>
-      container.read(profilesProvider).first.overrides.subscriptionChain;
+  SubscriptionChain saved() => container.read(subscriptionChainProvider);
   DashboardSwitch toggle(WidgetTester tester) =>
       tester.widget<DashboardSwitch>(find.byType(DashboardSwitch));
 
@@ -139,7 +138,7 @@ void main() {
       expect(setup.applied, [null]);
       await tap(tester, find.text(first.label));
       await tap(tester, find.text(second.label));
-      expect(saved()!.selected, second);
+      expect(saved().selected, second);
       expect(toggle(tester).value, isFalse);
       expect(setup.applied, [null]);
       await tap(tester, find.byType(DashboardSwitch));
@@ -151,7 +150,11 @@ void main() {
   testWidgets('add two exits and switch without leaving the dashboard', (
     tester,
   ) async {
-    await pump(tester, chain: null, density: DashboardDensity.standard);
+    await pump(
+      tester,
+      chain: const SubscriptionChain(),
+      density: DashboardDensity.standard,
+    );
     final l = currentAppLocalizations;
     await tap(tester, find.text(l.addSocks5Exit));
     final server = find.descendant(
@@ -160,39 +163,89 @@ void main() {
     );
     await tester.enterText(server, first.server);
     await tap(tester, find.text(l.save));
-    expect(saved()!.active, first);
+    expect(saved().active, first);
     expect(toggle(tester).value, isTrue);
     expect(setup.applied.single!.active, first);
     await tap(tester, find.text(first.label));
     await tap(tester, find.byTooltip(l.addSocks5Exit));
     await tester.enterText(server, 'extra.test');
     await tap(tester, find.text(l.save));
-    expect(saved()!.exits, hasLength(2));
+    expect(saved().exits, hasLength(2));
     expect(setup.applied.single!.active, first);
     await tap(tester, find.text('extra.test:1080'));
     expect(setup.applied.last!.active!.server, 'extra.test');
-    expect(saved()!.selectedIndex, 1);
+    expect(saved().selectedIndex, 1);
   });
 
-  testWidgets('a stale sheet cannot edit a different or custom profile', (
+  testWidgets('the same picker controls custom and newly added profiles', (
     tester,
   ) async {
     await pump(tester);
     await tap(tester, find.text(first.label));
-    container.read(currentProfileIdProvider.notifier).value = 2;
+    final current = container.read(currentProfileIdProvider.notifier);
+    current.value = 2;
     await tester.pump();
     await tap(tester, find.text(second.label));
-    expect(toggle(tester).onChanged, isNull);
-    expect(saved(), exits);
-    expect(setup.applied, isEmpty);
+    expect(saved(), exits.select(1));
+    expect(setup.applied.single!.active!.address, second.address);
+    final added = Profile.normal(url: 'https://new.test').copyWith(id: 3);
+    container.read(profilesProvider.notifier).put(added);
+    current.value = added.id;
+    await tester.pumpAndSettle();
+    expect(find.text(second.label), findsOneWidget);
+    expect(toggle(tester).value, isTrue);
+    expect(
+      container
+          .read(profileOverridesProvider(added.id))
+          .subscriptionChain!
+          .active!
+          .address,
+      second.address,
+    );
+    await tap(tester, find.byType(DashboardSwitch));
+    current.value = 1;
+    await tester.pumpAndSettle();
+    expect(toggle(tester).value, isFalse);
+    expect(find.text(second.label), findsOneWidget);
+    expect(
+      container.read(profileOverridesProvider(1)).subscriptionChain,
+      isNull,
+    );
+    for (final profile in container.read(profilesProvider)) {
+      expect(profile.overrides.subscriptionChain, isNull);
+    }
+  });
+
+  testWidgets('exits can be managed before a profile is selected', (
+    tester,
+  ) async {
+    await pump(tester);
     container.read(currentProfileIdProvider.notifier).value = null;
     await tester.pumpAndSettle();
-    expect(toggle(tester).onChanged, isNull);
-    expect(
-      find.text(currentAppLocalizations.socks5ExitProfileRequired),
-      findsOneWidget,
-    );
+    await tap(tester, find.byType(DashboardSwitch));
+    await tap(tester, find.text(first.label));
+    await tap(tester, find.text(second.label));
+    expect(saved().selected, second);
+    expect(saved().enabled, isFalse);
+    expect(setup.applied, isEmpty);
   });
+
+  testWidgets(
+    'removing the last exit closes the picker and restores the add action',
+    (tester) async {
+      await pump(tester, chain: const SubscriptionChain(exits: [first]));
+      final l = currentAppLocalizations;
+      await tap(tester, find.text(first.label));
+      await tap(tester, find.byTooltip(l.edit));
+      await tap(tester, find.text(l.delete));
+      await tap(tester, find.text(l.delete).last);
+      expect(find.text(l.selectSocks5Exit), findsNothing);
+      expect(find.text(l.addSocks5Exit), findsOneWidget);
+      expect(toggle(tester).value, isFalse);
+      expect(saved().exits, isEmpty);
+      expect(setup.applied, [null]);
+    },
+  );
 
   testWidgets('an apply exception does not lock the switch', (tester) async {
     await pump(tester);

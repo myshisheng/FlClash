@@ -10,6 +10,22 @@ class ProfilesAction extends _$ProfilesAction {
   @override
   void build() {}
 
+  void saveSubscriptionChain(SubscriptionChain? value) {
+    final saved = ref.read(subscriptionChainProvider.notifier);
+    final previous = saved.value;
+    final next = value ?? const SubscriptionChain();
+    if (previous == next) return;
+    saved.value = next;
+    if (previous.effective != next.effective &&
+        ref.read(currentProfileProvider) != null) {
+      unawaited(
+        globalState.safeRun(
+          ref.read(setupActionProvider.notifier).applyProfile,
+        ),
+      );
+    }
+  }
+
   void updateCurrentSelectedMap(String groupName, String proxyName) {
     final currentProfile = ref.read(currentProfileProvider);
     if (currentProfile != null &&

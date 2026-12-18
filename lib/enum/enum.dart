@@ -506,6 +506,7 @@ enum IpQualityLevel { good, normal, risky }
 enum IpFlag { vpn, proxy, tor, abuser }
 
 enum IpQualitySource {
+  ipPure('IPPure'),
   identMe('ident.me'),
   ipApiCom('ip-api.com'),
   ipQuery('ipquery.io'),

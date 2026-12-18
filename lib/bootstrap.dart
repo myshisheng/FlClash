@@ -118,6 +118,19 @@ class Bootstrap {
       systemUiOverlayStyle: const SystemUiOverlayStyle(),
     );
     final appStateOverrides = buildAppStateOverrides(appState);
+    var profiles = await database.profilesDao.query().get();
+    if (profiles.any((p) => p.overrides.subscriptionChain != null)) {
+      final migrated = migrateProfileExits(config, profiles);
+      config = migrated.config;
+      if (await preferences.saveConfig(config)) {
+        await database.profilesDao.putAll([
+          for (final (index, profile) in profiles.indexed)
+            if (profile.overrides.subscriptionChain != null)
+              migrated.profiles[index].toCompanion(),
+        ]);
+        profiles = migrated.profiles;
+      }
+    }
     final configOverrides = buildConfigOverrides(config);
     final container = ProviderContainer(
       overrides: [
@@ -134,7 +147,6 @@ class Bootstrap {
           darkSeed: dynamicColor.darkSeed,
           accentColor: dynamicColor.accentColor,
         );
-    final profiles = await database.profilesDao.query().get();
     container.read(profilesProvider.notifier).reorder(profiles);
     loadAppLocalizations(
       getLocaleForString(config.appSettingProps.locale) ??

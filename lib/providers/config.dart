@@ -118,6 +118,13 @@ class ExcludeSSIDs extends _$ExcludeSSIDs with AutoDisposeNotifierMixin {
   }
 }
 
+@Riverpod(keepAlive: true, name: 'subscriptionChainProvider')
+class SavedSocks5Exits extends _$SavedSocks5Exits
+    with AutoDisposeNotifierMixin {
+  @override
+  SubscriptionChain build() => const SubscriptionChain();
+}
+
 @Riverpod(name: 'configProvider')
 Config _config(Ref ref) {
   final appSettingProps = ref.watch(appSettingProvider);
@@ -133,6 +140,7 @@ Config _config(Ref ref) {
   final excludeSSIDs = ref.watch(excludeSSIDsProvider);
   final tailscale = ref.watch(tailscaleSettingProvider);
   return Config(
+    subscriptionChain: ref.watch(subscriptionChainProvider),
     appSettingProps: appSettingProps,
     windowProps: windowProps,
     vpnProps: vpnProps,
@@ -149,6 +157,7 @@ Config _config(Ref ref) {
 }
 
 void writeConfig(Ref ref, Config config) {
+  ref.read(subscriptionChainProvider.notifier).value = config.subscriptionChain;
   ref.read(appSettingProvider.notifier).value = config.appSettingProps;
   ref.read(windowSettingProvider.notifier).value = config.windowProps;
   ref.read(vpnSettingProvider.notifier).value = config.vpnProps;
@@ -167,6 +176,9 @@ void writeConfig(Ref ref, Config config) {
 
 List<Override> buildConfigOverrides(Config config) {
   return [
+    subscriptionChainProvider.overrideWithBuild(
+      (_, _) => config.subscriptionChain,
+    ),
     appSettingProvider.overrideWithBuild((_, _) => config.appSettingProps),
     windowSettingProvider.overrideWithBuild((_, _) => config.windowProps),
     vpnSettingProvider.overrideWithBuild((_, _) => config.vpnProps),

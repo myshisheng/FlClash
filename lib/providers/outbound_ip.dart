@@ -25,7 +25,7 @@ class OutboundIpProbe extends _$OutboundIpProbe
         ? directOutbound
         : target;
     final kept = state.entryOf(target).kept;
-    final result = await lookupOutboundIp(
+    final (result, value) = await lookupOutboundIp(
       ref.read(coreHandlerProvider),
       proxyName,
       reuse: kept?.route,
@@ -40,7 +40,6 @@ class OutboundIpProbe extends _$OutboundIpProbe
         ),
       };
     }
-    final value = parseOutboundIp(result);
     final exit = result.chains.firstOrNull;
     return {
       target: ProbeAnswer(

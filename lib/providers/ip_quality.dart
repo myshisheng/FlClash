@@ -3,10 +3,14 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/ip_quality.dart';
+import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/database/database.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
+import 'package:riverpod/riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import 'outbound_ip.dart';
 
 part 'generated/ip_quality.g.dart';
 
@@ -21,6 +25,13 @@ Duration ipQualityMaxAge(Ref ref) => const Duration(days: 3);
 /// Invalidating skips the stored record and asks the sources again.
 @Riverpod(retry: _noRetry)
 Future<IpQuality> ipQuality(Ref ref, String ip) async {
+  final routed = ref.watch(
+    outboundIpProbeProvider.select((state) {
+      final info = state.valueOf(routedOutbound);
+      return info?.ip == ip ? info?.quality : null;
+    }),
+  );
+  if (routed != null && routed.ip == ip) return routed;
   final maxAge = ref.read(ipQualityMaxAgeProvider);
   if (!ref.isRefresh) {
     final record = await _orNull(

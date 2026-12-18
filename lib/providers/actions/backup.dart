@@ -113,10 +113,15 @@ class BackupAction extends _$BackupAction {
     String? stagingDirPath,
   }) async {
     final configMap = data.configMap;
-    final config = option == RestoreOption.onlyProfiles || configMap == null
+    var config = option == RestoreOption.onlyProfiles || configMap == null
         ? null
         : Config.fromJson(configMap);
     if (data.snapshot case final snapshot?) {
+      final migrated = migrateProfileExits(
+        config ?? ref.read(configProvider),
+        snapshot.profiles,
+      );
+      if (config != null) config = migrated.config;
       final strategy = ref.read(appSettingProvider).restoreStrategy;
       final previousProviders = await database.clashProvidersDao.query().get();
       final putBack = stagingDirPath == null
@@ -124,7 +129,7 @@ class BackupAction extends _$BackupAction {
           : await _copyStagedFiles(snapshot, stagingDirPath);
       try {
         await database.restore(
-          snapshot,
+          snapshot.copyWith(profiles: migrated.profiles),
           isOverride: strategy == RestoreStrategy.override,
         );
       } catch (_) {

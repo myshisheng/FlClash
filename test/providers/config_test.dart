@@ -247,14 +247,24 @@ void main() {
 
   group('buildConfigOverrides', () {
     test('produces correct overrides', () {
-      const config = Config(themeProps: ThemeProps(), currentProfileId: 7);
+      const config = Config(
+        themeProps: ThemeProps(),
+        currentProfileId: 7,
+        subscriptionChain: SubscriptionChain(
+          exits: [Socks5Exit(server: 'global.test', port: 1080)],
+        ),
+      );
       final overrides = buildConfigOverrides(config);
-      expect(overrides.length, 12);
+      expect(overrides.length, 13);
 
       final overrideContainer = ProviderContainer(overrides: overrides);
       addTearDown(overrideContainer.dispose);
 
       expect(overrideContainer.read(currentProfileIdProvider), 7);
+      expect(
+        overrideContainer.read(subscriptionChainProvider),
+        config.subscriptionChain,
+      );
       expect(
         overrideContainer.read(patchClashConfigProvider),
         config.patchClashConfig,

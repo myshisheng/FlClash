@@ -45,7 +45,7 @@ class AwaitedFlag extends ExitFlag {
 }
 
 class CountryFlag extends ExitFlag {
-  CountryFlag(String code) : code = code.toLowerCase();
+  CountryFlag(String code) : code = code.trim().toLowerCase();
 
   final String code;
 }
@@ -151,7 +151,12 @@ class OutboundExitRow extends StatelessWidget {
                   ),
                 )
               else
-                _IpChips(quality: quality, loading: loading, large: large),
+                _IpChips(
+                  info: info,
+                  quality: quality,
+                  loading: loading,
+                  large: large,
+                ),
             ],
           ),
         ),
@@ -179,19 +184,30 @@ double _chipHeight(bool large) => large ? 28 : 24;
 
 class _IpChips extends StatelessWidget {
   const _IpChips({
+    required this.info,
     required this.quality,
     required this.loading,
     required this.large,
   });
 
+  final IpInfo? info;
   final IpQuality? quality;
   final bool loading;
   final bool large;
 
+  String _countryName(BuildContext context) {
+    final code = info?.countryCode.trim().toUpperCase() ?? '';
+    if (code.length == 2) {
+      final name = context.appLocalizations.ipCountryName(code).trim();
+      if (name.isNotEmpty) return name;
+    }
+    return info?.country?.trim() ?? '';
+  }
+
   @override
   Widget build(BuildContext context) {
     final height = _chipHeight(large);
-    return SizedBox(
+    final chips = SizedBox(
       height: height,
       child: FittedBox(
         fit: BoxFit.scaleDown,
@@ -223,6 +239,26 @@ class _IpChips extends StatelessWidget {
             ],
           },
         ),
+      ),
+    );
+    final country = _countryName(context);
+    if (country.isEmpty) return chips;
+    return WidthBuilder(
+      builder: (context, width) => Row(
+        spacing: 6,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: width * 0.4,
+              maxHeight: height,
+            ),
+            child: DashboardFitText(
+              country,
+              style: DashboardText.label(context),
+            ),
+          ),
+          Flexible(child: chips),
+        ],
       ),
     );
   }
@@ -524,9 +560,23 @@ class _CircleFlag extends StatelessWidget {
         onReady();
         return _MarkShadow(child: flag);
       },
-      errorBuilder: (_, _, _) {
+      errorBuilder: (context, _, _) {
         onReady();
-        return _MarkShadow(child: fallback);
+        final country = context.appLocalizations.ipCountryName(
+          code.toUpperCase(),
+        );
+        if (country.trim().isEmpty) return _MarkShadow(child: fallback);
+        return SizedBox.square(
+          dimension: size,
+          child: FittedBox(
+            child: Text(
+              code.countryFlagEmoji,
+              style: AppTextStyle.title1
+                  .of(context)
+                  .copyWith(fontFamily: FontFamily.twEmoji.value),
+            ),
+          ),
+        );
       },
     );
   }

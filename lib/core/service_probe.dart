@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:flutter/foundation.dart';
 
@@ -170,39 +172,92 @@ IpInfo Function(String) _json(IpInfo Function(Map<String, dynamic>) parse) {
   return (body) => parse(jsonDecode(body) as Map<String, dynamic>);
 }
 
-final Map<String, IpInfo Function(String)> ipInfoSources = {
+const _ipPureUrl = 'https://my.ippure.com/v1/info';
+final _countryCode = RegExp(r'^[a-zA-Z]{2}$');
+
+IpInfo _ipPure(Map<String, dynamic> json) {
+  final ip = json['ip'];
+  final code = json['countryCode'];
+  if (ip is! String ||
+      ip.contains('%') ||
+      InternetAddress.tryParse(ip) == null ||
+      code is! String ||
+      !_countryCode.hasMatch(code)) {
+    throw const FormatException('invalid IPPure response');
+  }
+  String? text(String key) {
+    final value = json[key];
+    return value is String && value.trim().isNotEmpty ? value.trim() : null;
+  }
+
+  final residential = json['isResidential'];
+  final risk = json['fraudScore'];
+  final broadcast = json['isBroadcast'];
+  final asn = json['asn'];
+  return IpInfo(
+    ip: ip,
+    countryCode: code.toUpperCase(),
+    country: text('country'),
+    quality: residential is bool
+        ? IpQuality(
+            ip: ip,
+            type: residential ? IpType.residential : IpType.hosting,
+            organization: text('asOrganization'),
+            asn: asn is int && asn > 0 ? asn : null,
+            fraudScore: risk is int && risk >= 0 && risk <= 100 ? risk : null,
+            isBroadcast: broadcast is bool ? broadcast : null,
+            reports: const [IpSourceReport(source: IpQualitySource.ipPure)],
+          )
+        : null,
+  );
+}
+
+final Map<String, IpInfo Function(String)> _fallbackSources = {
   'https://www.cloudflare.com/cdn-cgi/trace': IpInfo.fromCloudflareTrace,
-  'https://api.ip.sb/geoip': _json(IpInfo.fromIpSbJson),
+  'https://api.ip.sb/geoip': _json(IpInfo.fromCountryCodeJson),
   'https://ipinfo.io/json': _json(IpInfo.fromIpInfoIoJson),
-  'https://ipwho.is': _json(IpInfo.fromIpWhoIsJson),
-  'https://get.geojs.io/v1/ip/geo.json': _json(IpInfo.fromGeoJsJson),
+  'https://ipwho.is': _json(IpInfo.fromCountryCodeJson),
+  'https://get.geojs.io/v1/ip/geo.json': _json(IpInfo.fromCountryCodeJson),
   'https://api.country.is': _json(IpInfo.fromCountryIsJson),
   'https://api.ipquery.io/?format=json': _json(IpInfo.fromIpQueryJson),
   'https://ident.me/json': _json(IpInfo.fromIdentMeJson),
 };
 
-/// Raw so the route stamp survives; [parseOutboundIp] reads the address.
-Future<OutboundIpResult> lookupOutboundIp(
+/// The Core races the URLs in one call. Give IPPure its own call and keep
+/// the winning response's route stamp together with its parsed address.
+Future<(OutboundIpResult, IpInfo?)> lookupOutboundIp(
   CoreController core,
   String proxyName, {
   String? reuse,
   Duration timeout = outboundIpTimeoutDuration,
-}) {
-  return core.api.probeOutboundIp(
-    OutboundIpParams(
-      proxyName: proxyName,
-      urls: ipInfoSources.keys.toList(),
-      reuse: reuse,
-      timeout: timeout.inMilliseconds,
-    ),
-  );
+}) async {
+  Future<(OutboundIpResult, IpInfo?)> ask(List<String> urls, int ms) async {
+    final result = await core.api.probeOutboundIp(
+      OutboundIpParams(
+        proxyName: proxyName,
+        urls: urls,
+        reuse: reuse,
+        timeout: ms,
+      ),
+    );
+    return (result, _parseOutboundIp(result));
+  }
+
+  final watch = Stopwatch()..start();
+  final budget = timeout.inMilliseconds;
+  final primary = await ask(const [_ipPureUrl], (budget + 1) ~/ 2);
+  final left = budget - watch.elapsedMilliseconds;
+  if (primary.$1.reused || primary.$2 != null || left <= 0) return primary;
+  return ask(_fallbackSources.keys.toList(), left);
 }
 
-IpInfo? parseOutboundIp(OutboundIpResult result) {
+IpInfo? _parseOutboundIp(OutboundIpResult result) {
   if (result.error != null || result.body.isEmpty) {
     return null;
   }
-  final parse = ipInfoSources[result.url];
+  final parse = result.url == _ipPureUrl
+      ? _json(_ipPure)
+      : _fallbackSources[result.url];
   if (parse == null) return null;
   try {
     return parse(result.body);

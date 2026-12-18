@@ -25,6 +25,7 @@ Map<String, dynamic> _$IpSourceReportToJson(_IpSourceReport instance) =>
     };
 
 const _$IpQualitySourceEnumMap = {
+  IpQualitySource.ipPure: 'ipPure',
   IpQualitySource.identMe: 'identMe',
   IpQualitySource.ipApiCom: 'ipApiCom',
   IpQualitySource.ipQuery: 'ipQuery',
@@ -41,6 +42,8 @@ _IpQuality _$IpQualityFromJson(Map<String, dynamic> json) => _IpQuality(
       .toList(),
   organization: json['organization'] as String?,
   asn: (json['asn'] as num?)?.toInt(),
+  fraudScore: (json['fraudScore'] as num?)?.toInt(),
+  isBroadcast: json['isBroadcast'] as bool?,
 );
 
 Map<String, dynamic> _$IpQualityToJson(_IpQuality instance) =>
@@ -50,6 +53,8 @@ Map<String, dynamic> _$IpQualityToJson(_IpQuality instance) =>
       'reports': instance.reports,
       'organization': instance.organization,
       'asn': instance.asn,
+      'fraudScore': instance.fraudScore,
+      'isBroadcast': instance.isBroadcast,
     };
 
 const _$IpTypeEnumMap = {

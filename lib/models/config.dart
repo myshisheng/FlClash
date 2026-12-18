@@ -588,6 +588,7 @@ abstract class Config with _$Config {
     @JsonKey(name: 'windowGeometry')
     WindowProps windowProps,
     @Default(defaultClashConfig) PatchClashConfig patchClashConfig,
+    @Default(SubscriptionChain()) SubscriptionChain subscriptionChain,
     @Default([]) List<String> excludeSSIDs,
     @Default(defaultTailscale) Tailscale tailscale,
   }) = _Config;
@@ -614,6 +615,40 @@ abstract class Config with _$Config {
     }
     return Config.fromJson(json);
   }
+}
+
+({Config config, List<Profile> profiles}) migrateProfileExits(
+  Config config,
+  List<Profile> profiles,
+) {
+  final shared = config.subscriptionChain;
+  final exits = {...shared.exits};
+  SubscriptionChain? current;
+  final cleaned = profiles.map((profile) {
+    final old = profile.overrides.subscriptionChain;
+    if (old == null) return profile;
+    exits.addAll(old.exits);
+    if (profile.id == config.currentProfileId &&
+        profile.type != ProfileType.custom) {
+      current = old;
+    }
+    return profile.copyWith.overrides(subscriptionChain: null);
+  }).toList();
+  if (exits.length == shared.exits.length) {
+    return (config: config, profiles: cleaned);
+  }
+  final previous = shared.exits.isEmpty ? current : shared;
+  final list = exits.toList();
+  final selected = previous?.selected;
+  final merged = SubscriptionChain(
+    exits: list,
+    selectedIndex: selected == null ? 0 : list.indexOf(selected),
+    enabled: previous?.active != null,
+  );
+  return (
+    config: config.copyWith(subscriptionChain: merged),
+    profiles: cleaned,
+  );
 }
 
 const _legacyOverrideDnsKey = 'overrideDns';

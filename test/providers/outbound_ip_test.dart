@@ -14,8 +14,8 @@ import '../helpers/core_mocks.dart';
 import '../helpers/probe_dtos.dart';
 
 final _answer = outboundIpOf(
-  url: 'https://www.cloudflare.com/cdn-cgi/trace',
-  body: 'ip=2.2.2.2\nloc=US\n',
+  url: 'https://my.ippure.com/v1/info',
+  body: '{"ip":"2.2.2.2","countryCode":"US","isResidential":true}',
   chains: const ['HK-01'],
 );
 
@@ -129,6 +129,58 @@ void main() {
       expect(asks.map((ask) => ask.reuse), [null, null]);
     });
 
+    testWidgets('an applied profile resets even the same node and old IP', (
+      tester,
+    ) async {
+      start(tester, [
+        found(),
+        outboundIpOf(
+          url: _answer.url,
+          body: '{"ip":"192.0.2.20","countryCode":"GB","isResidential":false}',
+          chains: _answer.chains,
+          epoch: 2,
+          version: 2,
+        ),
+      ]);
+      await settle(tester);
+      container
+          .read(routeTrackerProvider.notifier)
+          .applySnapshot(
+            const RouteSnapshot(coreEpoch: 2, routeVersion: 2, running: true),
+          );
+      await settle(tester);
+      expect(asks.map((ask) => ask.reuse), [null, null]);
+      final state = container.read(outboundIpProbeProvider);
+      expect(state.valueOf(routedOutbound)?.ip, '192.0.2.20');
+      expect(state.valueOf('HK-01')?.quality?.ip, '192.0.2.20');
+    });
+
+    testWidgets('IPPure gets precedence over a reusable fallback', (
+      tester,
+    ) async {
+      start(tester, [
+        outboundIpOf(error: 'timeout'),
+        outboundIpOf(
+          url: 'https://www.cloudflare.com/cdn-cgi/trace',
+          body: 'ip=192.0.2.80\nloc=US\n',
+          route: 'fallback',
+        ),
+        found(version: 2),
+      ]);
+      await settle(tester);
+      await move(tester, 2);
+      expect(asks.last.urls, [_answer.url]);
+      expect(asks.last.reuse, 'fallback');
+      expect(
+        container
+            .read(outboundIpProbeProvider)
+            .valueOf(routedOutbound)
+            ?.quality
+            ?.ip,
+        '2.2.2.2',
+      );
+    });
+
     testWidgets('a refresh and a new network ask in full', (tester) async {
       start(tester, [found(), found(), found()]);
       await settle(tester);
@@ -172,7 +224,7 @@ void main() {
     OutboundIp at(String ip, {String? route, bool reused = false}) =>
         outboundIpOf(
           url: _answer.url,
-          body: reused ? '' : 'ip=$ip\nloc=US\n',
+          body: reused ? '' : '{"ip":"$ip","countryCode":"US"}',
           chains: reused ? const [] : _answer.chains,
           route: route,
           reused: reused,
@@ -268,7 +320,7 @@ void main() {
 
       final params = await asked();
       expect(params.proxy, isEmpty);
-      expect(params.urls, ipInfoSources.keys.toList());
+      expect(params.urls, [_answer.url]);
       final entry = container
           .read(outboundIpProbeProvider)
           .entryOf(routedOutbound);
@@ -302,8 +354,8 @@ void main() {
   test('the routed answer fills in the node it left through', () async {
     answer(
       outboundIpOf(
-        url: 'https://www.cloudflare.com/cdn-cgi/trace',
-        body: 'ip=2.2.2.2\nloc=US\n',
+        url: _answer.url,
+        body: _answer.body,
         chains: const ['HK-01', 'Balance', 'Proxy'],
       ),
     );
@@ -333,11 +385,11 @@ void main() {
       container.read(outboundIpProbeProvider).entryOf(routedOutbound).phase,
       ProbePhase.failed,
     );
-    verifyOutboundIp(mocks.api).called(1);
+    verifyOutboundIp(mocks.api).called(2);
 
     probe.refresh([routedOutbound]);
     await pumpEventQueue();
 
-    verifyOutboundIp(mocks.api).called(1);
+    verifyOutboundIp(mocks.api).called(2);
   });
 }

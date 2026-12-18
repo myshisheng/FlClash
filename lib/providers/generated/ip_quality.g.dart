@@ -151,7 +151,7 @@ final class IpQualityProvider
   }
 }
 
-String _$ipQualityHash() => r'120254d66bea59cae892cd3dcc86ad651c22b3c2';
+String _$ipQualityHash() => r'd68c3de6fd112ffa53bf4b800b19a44743020483';
 
 /// Invalidating skips the stored record and asks the sources again.
 

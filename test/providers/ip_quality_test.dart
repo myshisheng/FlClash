@@ -5,10 +5,13 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/ip_quality.dart';
 import 'package:fl_clash/common/request.dart';
+import 'package:fl_clash/core/service_probe.dart';
 import 'package:fl_clash/database/database.dart' as db;
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/ip_quality.dart';
+import 'package:fl_clash/providers/outbound_ip.dart';
+import 'package:fl_clash/providers/routed_probe.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:riverpod/riverpod.dart';
 
@@ -112,6 +115,42 @@ void main() {
   }
 
   final provider = ipQualityProvider(_ip);
+
+  test(
+    'the routed IPPure result wins over cached classifications for the same IP',
+    () async {
+      await seed(Duration.zero);
+      final adapter = _Adapter(succeed: false);
+      request.dio.httpClientAdapter = adapter;
+      const quality = IpQuality(
+        ip: _ip,
+        type: IpType.residential,
+        fraudScore: 7,
+        isBroadcast: false,
+        reports: [IpSourceReport(source: IpQualitySource.ipPure)],
+      );
+      final container = ProviderContainer(
+        overrides: [
+          outboundIpProbeProvider.overrideWithBuild(
+            (_, _) => const RoutedProbeState({
+              routedOutbound: ProbeEntry(
+                phase: ProbePhase.fresh,
+                value: IpInfo(ip: _ip, countryCode: 'JP', quality: quality),
+              ),
+            }),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      expect(await container.read(provider.future), quality);
+      expect(quality.score, 93);
+      expect(quality.level, IpQualityLevel.good);
+      expect(quality.copyWith(fraudScore: 94).level, IpQualityLevel.risky);
+      expect(quality.copyWith(fraudScore: null).score, isNull);
+      expect(quality.copyWith(fraudScore: -1).score, isNull);
+      expect(adapter.requests, 0);
+    },
+  );
 
   (ProviderSubscription<AsyncValue<IpQuality>>, List<_HeldTimer>) listenHolding(
     ProviderContainer container,

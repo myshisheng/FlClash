@@ -633,6 +633,58 @@ abstract class _$ExcludeSSIDs extends $Notifier<List<String>> {
   }
 }
 
+@ProviderFor(SavedSocks5Exits)
+final subscriptionChainProvider = SavedSocks5ExitsProvider._();
+
+final class SavedSocks5ExitsProvider
+    extends $NotifierProvider<SavedSocks5Exits, SubscriptionChain> {
+  SavedSocks5ExitsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'subscriptionChainProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$savedSocks5ExitsHash();
+
+  @$internal
+  @override
+  SavedSocks5Exits create() => SavedSocks5Exits();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(SubscriptionChain value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<SubscriptionChain>(value),
+    );
+  }
+}
+
+String _$savedSocks5ExitsHash() => r'88756103a87397e289f92d8ea36734e6b7e04944';
+
+abstract class _$SavedSocks5Exits extends $Notifier<SubscriptionChain> {
+  SubscriptionChain build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<SubscriptionChain, SubscriptionChain>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<SubscriptionChain, SubscriptionChain>,
+              SubscriptionChain,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 @ProviderFor(_config)
 final configProvider = _ConfigProvider._();
 
@@ -671,4 +723,4 @@ final class _ConfigProvider extends $FunctionalProvider<Config, Config, Config>
   }
 }
 
-String _$_configHash() => r'15f62bf2f5e63bbb3084c74dd944b96bf0eb4aa7';
+String _$_configHash() => r'6b3fe5253e8558949225f6f1df76319163f197bf';

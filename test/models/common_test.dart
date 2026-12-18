@@ -209,7 +209,7 @@ void main() {
         const IpInfo(ip: '2.2.2.2', countryCode: 'JP'),
       );
       expect(
-        IpInfo.fromGeoJsJson({'ip': '4.4.4.4', 'country_code': 'DE'}),
+        IpInfo.fromCountryCodeJson({'ip': '4.4.4.4', 'country_code': 'DE'}),
         const IpInfo(ip: '4.4.4.4', countryCode: 'DE'),
       );
       expect(
@@ -226,7 +226,11 @@ void main() {
           'location': {'country': 'United Kingdom', 'country_code': 'GB'},
           'risk': {'is_datacenter': false},
         }),
-        const IpInfo(ip: '203.0.113.9', countryCode: 'GB'),
+        const IpInfo(
+          ip: '203.0.113.9',
+          countryCode: 'GB',
+          country: 'United Kingdom',
+        ),
       );
     });
 
@@ -246,7 +250,7 @@ void main() {
         throwsFormatException,
       );
       expect(
-        () => IpInfo.fromGeoJsJson({'ip': '1.1.1.1'}),
+        () => IpInfo.fromCountryCodeJson({'ip': '1.1.1.1'}),
         throwsFormatException,
       );
       expect(

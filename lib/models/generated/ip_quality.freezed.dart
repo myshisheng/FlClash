@@ -298,7 +298,7 @@ as bool?,
 /// @nodoc
 mixin _$IpQuality {
 
- String get ip; IpType get type; List<IpSourceReport> get reports; String? get organization; int? get asn;
+ String get ip; IpType get type; List<IpSourceReport> get reports; String? get organization; int? get asn; int? get fraudScore; bool? get isBroadcast;
 /// Create a copy of IpQuality
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -312,20 +312,20 @@ $IpQualityCopyWith<IpQuality> get copyWith => _$IpQualityCopyWithImpl<IpQuality>
 @override
 bool operator ==(Object other) {
   final _this = this as IpQuality;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is IpQuality&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.type, _this.type) || other.type == _this.type)&&const DeepCollectionEquality().equals(other.reports, _this.reports)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.asn, _this.asn) || other.asn == _this.asn));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is IpQuality&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.type, _this.type) || other.type == _this.type)&&const DeepCollectionEquality().equals(other.reports, _this.reports)&&(identical(other.organization, _this.organization) || other.organization == _this.organization)&&(identical(other.asn, _this.asn) || other.asn == _this.asn)&&(identical(other.fraudScore, _this.fraudScore) || other.fraudScore == _this.fraudScore)&&(identical(other.isBroadcast, _this.isBroadcast) || other.isBroadcast == _this.isBroadcast));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as IpQuality;
-  return Object.hash(runtimeType,_this.ip,_this.type,const DeepCollectionEquality().hash(_this.reports),_this.organization,_this.asn);
+  return Object.hash(runtimeType,_this.ip,_this.type,const DeepCollectionEquality().hash(_this.reports),_this.organization,_this.asn,_this.fraudScore,_this.isBroadcast);
 }
 
 @override
 String toString() {
   final _this = this as IpQuality;
-  return 'IpQuality(ip: ${_this.ip}, type: ${_this.type}, reports: ${_this.reports}, organization: ${_this.organization}, asn: ${_this.asn})';
+  return 'IpQuality(ip: ${_this.ip}, type: ${_this.type}, reports: ${_this.reports}, organization: ${_this.organization}, asn: ${_this.asn}, fraudScore: ${_this.fraudScore}, isBroadcast: ${_this.isBroadcast})';
 }
 
 
@@ -336,7 +336,7 @@ abstract mixin class $IpQualityCopyWith<$Res>  {
   factory $IpQualityCopyWith(IpQuality value, $Res Function(IpQuality) _then) = _$IpQualityCopyWithImpl;
 @useResult
 $Res call({
- String ip, IpType type, List<IpSourceReport> reports, String? organization, int? asn
+ String ip, IpType type, List<IpSourceReport> reports, String? organization, int? asn, int? fraudScore, bool? isBroadcast
 });
 
 
@@ -353,14 +353,16 @@ class _$IpQualityCopyWithImpl<$Res>
 
 /// Create a copy of IpQuality
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ip = null,Object? type = null,Object? reports = null,Object? organization = freezed,Object? asn = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ip = null,Object? type = null,Object? reports = null,Object? organization = freezed,Object? asn = freezed,Object? fraudScore = freezed,Object? isBroadcast = freezed,}) {
   return _then(IpQuality(
 ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as IpType,reports: null == reports ? _self.reports : reports // ignore: cast_nullable_to_non_nullable
 as List<IpSourceReport>,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
 as String?,asn: freezed == asn ? _self.asn : asn // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,fraudScore: freezed == fraudScore ? _self.fraudScore : fraudScore // ignore: cast_nullable_to_non_nullable
+as int?,isBroadcast: freezed == isBroadcast ? _self.isBroadcast : isBroadcast // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -445,10 +447,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ip,  IpType type,  List<IpSourceReport> reports,  String? organization,  int? asn)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String ip,  IpType type,  List<IpSourceReport> reports,  String? organization,  int? asn,  int? fraudScore,  bool? isBroadcast)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _IpQuality() when $default != null:
-return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn);case _:
+return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn,_that.fraudScore,_that.isBroadcast);case _:
   return orElse();
 
 }
@@ -466,10 +468,10 @@ return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ip,  IpType type,  List<IpSourceReport> reports,  String? organization,  int? asn)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String ip,  IpType type,  List<IpSourceReport> reports,  String? organization,  int? asn,  int? fraudScore,  bool? isBroadcast)  $default,) {final _that = this;
 switch (_that) {
 case _IpQuality():
-return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn);case _:
+return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn,_that.fraudScore,_that.isBroadcast);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -486,10 +488,10 @@ return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ip,  IpType type,  List<IpSourceReport> reports,  String? organization,  int? asn)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String ip,  IpType type,  List<IpSourceReport> reports,  String? organization,  int? asn,  int? fraudScore,  bool? isBroadcast)?  $default,) {final _that = this;
 switch (_that) {
 case _IpQuality() when $default != null:
-return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn);case _:
+return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn,_that.fraudScore,_that.isBroadcast);case _:
   return null;
 
 }
@@ -501,7 +503,7 @@ return $default(_that.ip,_that.type,_that.reports,_that.organization,_that.asn);
 @JsonSerializable()
 
 class _IpQuality implements IpQuality {
-  const _IpQuality({required this.ip, required this.type, required  List<IpSourceReport> reports, this.organization, this.asn}): _reports = reports;
+  const _IpQuality({required this.ip, required this.type, required  List<IpSourceReport> reports, this.organization, this.asn, this.fraudScore, this.isBroadcast}): _reports = reports;
   factory _IpQuality.fromJson(Map<String, dynamic> json) => _$IpQualityFromJson(json);
 
 @override final  String ip;
@@ -515,6 +517,8 @@ class _IpQuality implements IpQuality {
 
 @override final  String? organization;
 @override final  int? asn;
+@override final  int? fraudScore;
+@override final  bool? isBroadcast;
 
 /// Create a copy of IpQuality
 /// with the given fields replaced by the non-null parameter values.
@@ -529,18 +533,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IpQuality&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other.reports, _reports)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.asn, asn) || other.asn == asn));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _IpQuality&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.type, type) || other.type == type)&&const DeepCollectionEquality().equals(other.reports, _reports)&&(identical(other.organization, organization) || other.organization == organization)&&(identical(other.asn, asn) || other.asn == asn)&&(identical(other.fraudScore, fraudScore) || other.fraudScore == fraudScore)&&(identical(other.isBroadcast, isBroadcast) || other.isBroadcast == isBroadcast));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ip,type,const DeepCollectionEquality().hash(_reports),organization,asn);
+    return Object.hash(runtimeType,ip,type,const DeepCollectionEquality().hash(_reports),organization,asn,fraudScore,isBroadcast);
 }
 
 @override
 String toString() {
-    return 'IpQuality(ip: $ip, type: $type, reports: $reports, organization: $organization, asn: $asn)';
+    return 'IpQuality(ip: $ip, type: $type, reports: $reports, organization: $organization, asn: $asn, fraudScore: $fraudScore, isBroadcast: $isBroadcast)';
 }
 
 
@@ -551,7 +555,7 @@ abstract mixin class _$IpQualityCopyWith<$Res> implements $IpQualityCopyWith<$Re
   factory _$IpQualityCopyWith(_IpQuality value, $Res Function(_IpQuality) _then) = __$IpQualityCopyWithImpl;
 @override @useResult
 $Res call({
- String ip, IpType type, List<IpSourceReport> reports, String? organization, int? asn
+ String ip, IpType type, List<IpSourceReport> reports, String? organization, int? asn, int? fraudScore, bool? isBroadcast
 });
 
 
@@ -568,14 +572,16 @@ class __$IpQualityCopyWithImpl<$Res>
 
 /// Create a copy of IpQuality
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ip = null,Object? type = null,Object? reports = null,Object? organization = freezed,Object? asn = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ip = null,Object? type = null,Object? reports = null,Object? organization = freezed,Object? asn = freezed,Object? fraudScore = freezed,Object? isBroadcast = freezed,}) {
   return _then(_IpQuality(
 ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as IpType,reports: null == reports ? _self._reports : reports // ignore: cast_nullable_to_non_nullable
 as List<IpSourceReport>,organization: freezed == organization ? _self.organization : organization // ignore: cast_nullable_to_non_nullable
 as String?,asn: freezed == asn ? _self.asn : asn // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,fraudScore: freezed == fraudScore ? _self.fraudScore : fraudScore // ignore: cast_nullable_to_non_nullable
+as int?,isBroadcast: freezed == isBroadcast ? _self.isBroadcast : isBroadcast // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 

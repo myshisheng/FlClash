@@ -120,25 +120,22 @@ Future<String?> profileMatchTarget(Ref ref, int profileId) async {
 @riverpod
 ProfileOverrides profileOverrides(Ref ref, int? profileId) {
   final profile = ref.watch(profileProvider(profileId));
+  final chain = profile == null
+      ? null
+      : ref.watch(subscriptionChainProvider.select((saved) => saved.effective));
   return profile?.type == ProfileType.custom
       ? ref.watch(
           patchClashConfigProvider.select(
             (state) => profile!.overrides
                 .overAppTun(state.tunOverride, state.tunOverrideKeys)
-                .copyWith(subscriptionChain: null),
+                .copyWith(subscriptionChain: chain),
           ),
         )
       : ref.watch(
           patchClashConfigProvider.select(
             (state) => ProfileOverrides(
               tailscaleDialerProxy: profile?.overrides.tailscaleDialerProxy,
-              subscriptionChain:
-                  switch (profile?.overrides.subscriptionChain?.active) {
-                    final exit? => SubscriptionChain(
-                      exits: [exit.copyWith(name: '')],
-                    ),
-                    null => null,
-                  },
+              subscriptionChain: chain,
               dns: state.dns,
               dnsOverrideKeys: state.dnsOverrideKeys.intersection(
                 DnsOverrideKey.normalProfileKeys,

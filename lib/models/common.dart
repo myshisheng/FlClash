@@ -11,6 +11,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:prism_ui/icons/glyph.dart';
 
 import 'clash_config.dart';
+import 'ip_quality.dart';
 import 'record_filter.dart';
 
 import 'connection_query.dart';
@@ -627,8 +628,12 @@ extension GroupExt on Group {
 
 @freezed
 abstract class IpInfo with _$IpInfo {
-  const factory IpInfo({required String ip, required String countryCode}) =
-      _IpInfo;
+  const factory IpInfo({
+    required String ip,
+    required String countryCode,
+    String? country,
+    IpQuality? quality,
+  }) = _IpInfo;
 
   static IpInfo fromIpInfoIoJson(Map<String, dynamic> json) {
     return switch (json) {
@@ -640,26 +645,14 @@ abstract class IpInfo with _$IpInfo {
     };
   }
 
-  static IpInfo fromGeoJsJson(Map<String, dynamic> json) {
+  static IpInfo fromCountryCodeJson(Map<String, dynamic> json) {
     return switch (json) {
       {'ip': final String ip, 'country_code': final String countryCode} =>
-        IpInfo(ip: ip, countryCode: countryCode),
-      _ => throw const FormatException('invalid json'),
-    };
-  }
-
-  static IpInfo fromIpSbJson(Map<String, dynamic> json) {
-    return switch (json) {
-      {'ip': final String ip, 'country_code': final String countryCode} =>
-        IpInfo(ip: ip, countryCode: countryCode),
-      _ => throw const FormatException('invalid json'),
-    };
-  }
-
-  static IpInfo fromIpWhoIsJson(Map<String, dynamic> json) {
-    return switch (json) {
-      {'ip': final String ip, 'country_code': final String countryCode} =>
-        IpInfo(ip: ip, countryCode: countryCode),
+        IpInfo(
+          ip: ip,
+          countryCode: countryCode,
+          country: json['country'] is String ? json['country'] as String : null,
+        ),
       _ => throw const FormatException('invalid json'),
     };
   }
@@ -688,9 +681,9 @@ abstract class IpInfo with _$IpInfo {
     return switch (json) {
       {
         'ip': final String ip,
-        'location': {'country_code': final String countryCode},
+        'location': final Map<String, dynamic> location,
       } =>
-        IpInfo(ip: ip, countryCode: countryCode),
+        fromCountryCodeJson({...location, 'ip': ip}),
       _ => throw const FormatException('invalid json'),
     };
   }

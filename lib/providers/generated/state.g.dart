@@ -4005,7 +4005,7 @@ final class ProfileOverridesProvider
   }
 }
 
-String _$profileOverridesHash() => r'a2a91c6708d971ece16586601d29d9285ef2049c';
+String _$profileOverridesHash() => r'b612ff9dadea5944382b8dfdae950b26f6864e3d';
 
 /// What the user set over the profile: a custom profile's own settings over
 /// the app's TUN overrides, or the app's overrides for any other profile.

@@ -175,6 +175,7 @@ Widget _app(
   DashboardDensity density = DashboardDensity.standard,
   bool root = false,
   String countryCode = 'GB',
+  IpInfo? info,
   double? width,
   Locale locale = const Locale('en'),
 }) {
@@ -188,7 +189,7 @@ Widget _app(
         (_, _) => RoutedProbeState({
           routedOutbound: ProbeEntry(
             phase: ProbePhase.fresh,
-            value: IpInfo(ip: _ip, countryCode: countryCode),
+            value: info ?? IpInfo(ip: _ip, countryCode: countryCode),
           ),
         }),
       ),
@@ -368,6 +369,7 @@ void main() {
       await tester.pump();
 
       expect(find.text(_ip), findsOneWidget);
+      expect(find.text('United Kingdom'), findsOneWidget);
       expect(
         tester.widget<SvgPicture>(_flag('GB')).renderingStrategy,
         RenderingStrategy.raster,
@@ -383,6 +385,62 @@ void main() {
       expect(find.text('100'), findsNothing);
       expect(find.text('Status'), findsOneWidget);
       expect(find.byGlyph(AppGlyphs.refresh), findsNothing);
+    });
+
+    testWidgets('localizes the country beside a matching flag', (tester) async {
+      await tester.pumpWidget(
+        _app(
+          (_, _) async => _residential,
+          locale: const Locale('zh'),
+          info: const IpInfo(
+            ip: _ip,
+            countryCode: 'us',
+            country: 'United States',
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_flag('US'), findsOneWidget);
+      expect(find.text('美国'), findsOneWidget);
+      expect(find.text('United States'), findsNothing);
+    });
+
+    testWidgets('uses the returned name when the country code is unknown', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app(
+          (_, _) async => _residential,
+          info: const IpInfo(
+            ip: _ip,
+            countryCode: '',
+            country: 'Example Islands',
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Example Islands'), findsOneWidget);
+      expect(_flags(), findsNothing);
+    });
+
+    testWidgets('a narrow card fits a long country and an IPv6 address', (
+      tester,
+    ) async {
+      const ip = '2001:db8:abcd:abcd:abcd:abcd:abcd:abcd';
+      await tester.pumpWidget(
+        _app(
+          (_, _) async => _residential.copyWith(ip: ip),
+          density: DashboardDensity.mobile,
+          width: 320,
+          info: const IpInfo(ip: ip, countryCode: 'VC'),
+        ),
+      );
+      await tester.pump();
+      expect(find.text(ip), findsOneWidget);
+      expect(find.textContaining('Grenadines'), findsOneWidget);
+      expect(find.text('Home'), findsOneWidget);
+      expect(find.text('Good'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('a little wider than its card shrinks to fit', (tester) async {
@@ -913,6 +971,8 @@ void main() {
 
       expect(_flags(), findsOneWidget);
       expect(_flagOpacity(tester, 'SE'), 1);
+      expect(find.text('Sweden'), findsOneWidget);
+      expect(find.text('United Kingdom'), findsNothing);
     });
 
     testWidgets('shows a globe without a country code', (tester) async {
@@ -959,6 +1019,18 @@ void main() {
       expect(find.byGlyph(AppGlyphs.proxies), findsOneWidget);
     });
 
+    testWidgets('uses the bundled emoji for a region without a flag SVG', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _app((_, _) async => _residential, countryCode: 'AQ'),
+      );
+      await load(tester);
+      expect(find.text('Antarctica'), findsOneWidget);
+      expect(find.text('AQ'.countryFlagEmoji), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('fits a phone', (tester) async {
       await tester.pumpWidget(
         _app((_, _) async => _residential, density: DashboardDensity.mobile),
@@ -968,6 +1040,30 @@ void main() {
       expect(find.text(_ip), findsOneWidget);
       expect(find.text('Home'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('IPPure risk is distinct from the purity score', (
+      tester,
+    ) async {
+      _useTallView(tester);
+      const quality = IpQuality(
+        ip: _ip,
+        type: IpType.residential,
+        isBroadcast: false,
+        fraudScore: 8,
+        reports: [IpSourceReport(source: IpQualitySource.ipPure)],
+      );
+      await tester.pumpWidget(_app((_, _) async => quality, countryCode: 'JP'));
+      await tester.pump();
+      expect(find.text('Japan'), findsOneWidget);
+      await tester.tap(find.text(_ip));
+      await tester.pumpAndSettle();
+      expect(find.text('IPPure'), findsOneWidget);
+      expect(find.text('Residential · Native IP'), findsOneWidget);
+      expect(find.text('IPPure risk score'), findsOneWidget);
+      expect(find.text('8'), findsOneWidget);
+      expect(find.text('Purity · Good'), findsOneWidget);
+      expect(find.text('Nothing deducted'), findsNothing);
     });
 
     testWidgets('opens its details from the address, not the card', (
