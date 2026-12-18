@@ -2,31 +2,25 @@
 
 <img src="assets/images/icon.png" alt="FlClash" width="88">
 
-# FlClash
+# FlClash · Unofficial fork
 
-A multi-platform proxy client based on the Concord core. Simple to use, open source and ad-free.
+**非官方二次修改版 · Windows x64 / Android ARM64**
 
 **English** · [简体中文](README_zh_CN.md)
 
-[![Release](https://img.shields.io/github/v/release/concord-net/FlClash?style=flat-square&label=release)](https://github.com/concord-net/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/concord-net/FlClash/total?style=flat-square&logo=github)](https://github.com/concord-net/FlClash/releases)
-[![License](https://img.shields.io/github/license/concord-net/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
-
-[Website](https://concord-net.github.io/FlClash) · [Download](#download) · [Changelog](CHANGELOG.md) · [Build from source](#build-from-source)
+[Download this fork](#download) · [Release notes](https://github.com/myshisheng/FlClash/releases/tag/mod-0.9.6-fd95195) · [Build from source](#build-from-source)
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="FlClash dashboard on a MacBook and a phone" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
+This is an independent modification of [FlClash](https://github.com/concord-net/FlClash), the Concord-based proxy client
+by [chen08209](https://github.com/chen08209) and contributors. **The FlClash team does not publish these builds.**
+
+[Official project](https://github.com/concord-net/FlClash) · [Official downloads](https://github.com/concord-net/FlClash/releases) · [Official website](https://concord-net.github.io/FlClash/)
 
 ## Features
 
-- **Windows and Android**, with x64 and ARM64 builds on Windows.
+- **Shared SOCKS5 exits**: select one saved exit or turn it off on the dashboard, across all subscriptions.
+- **Outbound IP details**: see the flag, country or region, and IP type using IPPure.
 - **Concord core** with rule routing, proxy groups, latency tests, system proxy and TUN mode.
 - **Profiles** from a subscription link or a file, with a built-in editor, override scripts, and custom rules,
   proxies and proxy groups.
@@ -41,18 +35,14 @@ A multi-platform proxy client based on the Concord core. Simple to use, open sou
 
 ## Download
 
-Get the latest build from [GitHub Releases](https://github.com/concord-net/FlClash/releases/latest), or open the
-[website](https://concord-net.github.io/FlClash#download), which picks the right file for your device.
+[FlClash 0.9.6 · Unofficial pre-release](https://github.com/myshisheng/FlClash/releases/tag/mod-0.9.6-fd95195) is still a preview build even though the PRE badge is hidden.
 
-| Platform | Packages | Notes |
+| Platform | Download | Signing |
 | --- | --- | --- |
-| Android | APK for `arm64` (arm64-v8a), `armv7` (armeabi-v7a) and `amd64` (x86_64) | Most phones use `arm64`. Also on the F-Droid repository below. |
-| Windows 10 and later | Installer (`.exe`) or portable `.zip`, for x64 and ARM64 | Pick ARM64 on Snapdragon and other ARM laptops. |
+| Windows x64 | [Installer (.exe)](https://github.com/myshisheng/FlClash/releases/download/mod-0.9.6-fd95195/FlClash-Unofficial-0.9.6-fd95195-windows-x64-setup.exe) | Unsigned |
+| Android ARM64 | [APK](https://github.com/myshisheng/FlClash/releases/download/mod-0.9.6-fd95195/FlClash-Unofficial-0.9.6-fd95195-android-arm64.apk) | Debug certificate, package `com.follow.clash.dev` |
 
-<p>
-  <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/concord-net/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
-</p>
+[SHA-256 checksums](https://github.com/myshisheng/FlClash/releases/download/mod-0.9.6-fd95195/SHA256SUMS) · [Matching source (fd95195)](https://github.com/myshisheng/FlClash/tree/fd951957163df4ae292b4371bf7e08e627d73438) · [All fork releases](https://github.com/myshisheng/FlClash/releases)
 
 **Unattended desktop**
 
@@ -115,16 +105,7 @@ Run `dart tool/package.dart --help` for the remaining options, such as `--target
 
 ## Support
 
-Starring the repository is the easiest way to support the project. Questions and announcements go to the
-[Telegram channel](https://t.me/FlClash); bugs and feature requests go to
-[GitHub Issues](https://github.com/concord-net/FlClash/issues).
-
-<a href="https://star-history.com/#concord-net/FlClash&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date" width="640">
-  </picture>
-</a>
+Please report issues with these builds to [myshisheng/FlClash](https://github.com/myshisheng/FlClash/issues), not to the upstream project.
 
 ## License
 

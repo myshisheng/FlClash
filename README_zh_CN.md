@@ -2,31 +2,25 @@
 
 <img src="assets/images/icon.png" alt="FlClash" width="88">
 
-# FlClash
+# FlClash · 非官方二次修改版
 
-基于 Concord 内核的多平台代理客户端，简单易用，开源无广告。
+**Windows x64 / Android ARM64**
 
 [English](README.md) · **简体中文**
 
-[![Release](https://img.shields.io/github/v/release/concord-net/FlClash?style=flat-square&label=release)](https://github.com/concord-net/FlClash/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/concord-net/FlClash/total?style=flat-square&logo=github)](https://github.com/concord-net/FlClash/releases)
-[![License](https://img.shields.io/github/license/concord-net/FlClash?style=flat-square)](LICENSE)
-[![Telegram](https://img.shields.io/badge/Telegram-channel-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/FlClash)
-
-[官网](https://concord-net.github.io/FlClash/zh) · [下载](#下载) · [更新日志](CHANGELOG.md) · [从源码构建](#从源码构建)
+[下载二改版](#下载) · [本版说明](https://github.com/myshisheng/FlClash/releases/tag/mod-0.9.6-fd95195) · [从源码构建](#从源码构建)
 
 </div>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="snapshots/preview-dark.png">
-    <img alt="FlClash 在 MacBook 与手机上的仪表盘" src="snapshots/preview.png" width="92%">
-  </picture>
-</p>
+本项目基于 [FlClash](https://github.com/concord-net/FlClash) 独立修改，**不是官方发行版**。
+FlClash 是基于 Concord 内核的代理客户端，感谢原作者 [chen08209](https://github.com/chen08209) 和所有贡献者。
+
+[官方项目](https://github.com/concord-net/FlClash) · [官方原版下载](https://github.com/concord-net/FlClash/releases) · [官网](https://concord-net.github.io/FlClash/zh)
 
 ## 功能
 
-- **支持 Windows 和 Android**，Windows 提供 x64 与 ARM64 版本。
+- **全局 SOCKS5 出口**：所有订阅共用出口列表，在仪表盘单选或关闭出口。
+- **出口 IP 信息**：优先通过 IPPure 查询，显示国旗、国家或地区名称与 IP 类型。
 - **Concord 内核**：规则分流、代理组、延迟测试、系统代理与 TUN 模式。
 - **配置管理**：通过订阅链接或文件导入配置，内置编辑器，支持覆写脚本以及自定义规则、代理和代理组。
 - **实时查看**连接、请求、DNS 查询和日志。
@@ -37,18 +31,14 @@
 
 ## 下载
 
-从 [GitHub Releases](https://github.com/concord-net/FlClash/releases/latest) 获取最新版本，或打开
-[官网](https://concord-net.github.io/FlClash/zh#download)，它会自动为你的设备选好安装包。
+[FlClash 0.9.6 非官方二次修改版](https://github.com/myshisheng/FlClash/releases/tag/mod-0.9.6-fd95195) 已隐藏 PRE 角标，仍为预发布版。
 
-| 平台 | 安装包 | 说明 |
+| 平台 | 下载 | 签名 |
 | --- | --- | --- |
-| Android | `arm64`（arm64-v8a）、`armv7`（armeabi-v7a）、`amd64`（x86_64）三种 APK | 绝大多数手机选 `arm64`。也可以通过下方的 F-Droid 仓库安装。 |
-| Windows 10 及以上 | 安装版（`.exe`）或便携版（`.zip`），分 x64 与 ARM64 | 骁龙等 ARM 架构笔记本选 ARM64。 |
+| Windows x64 | [安装程序（.exe）](https://github.com/myshisheng/FlClash/releases/download/mod-0.9.6-fd95195/FlClash-Unofficial-0.9.6-fd95195-windows-x64-setup.exe) | 未签名 |
+| Android ARM64 | [安装包（.apk）](https://github.com/myshisheng/FlClash/releases/download/mod-0.9.6-fd95195/FlClash-Unofficial-0.9.6-fd95195-android-arm64.apk) | 调试证书，包名 `com.follow.clash.dev` |
 
-<p>
-  <a href="https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD"><img alt="Get it on F-Droid" src="snapshots/get-it-on-fdroid.svg" height="56"></a>
-  <a href="https://github.com/concord-net/FlClash/releases/latest"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" height="56"></a>
-</p>
+[SHA-256 校验文件](https://github.com/myshisheng/FlClash/releases/download/mod-0.9.6-fd95195/SHA256SUMS) · [对应源码（fd95195）](https://github.com/myshisheng/FlClash/tree/fd951957163df4ae292b4371bf7e08e627d73438) · [全部二改版本](https://github.com/myshisheng/FlClash/releases)
 
 **无人值守的桌面环境**
 
@@ -108,15 +98,7 @@ dart tool/package.dart merge build/package/windows build/package/android --out d
 
 ## 支持
 
-给仓库点一个 Star 是支持项目最简单的方式。问题讨论和更新通知请关注 [Telegram 频道](https://t.me/FlClash)，
-Bug 与功能建议请提交到 [GitHub Issues](https://github.com/concord-net/FlClash/issues)。
-
-<a href="https://star-history.com/#concord-net/FlClash&Date">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date&theme=dark">
-    <img alt="Star history" src="https://api.star-history.com/svg?repos=concord-net/FlClash&type=Date" width="640">
-  </picture>
-</a>
+二改版的问题和建议请提交到 [myshisheng/FlClash](https://github.com/myshisheng/FlClash/issues)，请勿提交到官方仓库。
 
 ## 许可证
 
