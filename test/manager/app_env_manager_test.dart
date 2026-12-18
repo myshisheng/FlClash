@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() {
+  tearDown(() {
     globalState.appEnv = 'stable';
   });
 
@@ -24,18 +24,31 @@ void main() {
     );
   }
 
-  testWidgets('a stable build carries no banner', (tester) async {
+  for (final channel in ['stable', 'pre']) {
+    testWidgets('a $channel build carries no banner', (tester) async {
+      globalState.appEnv = channel;
+      await pump(tester, safeMode: false);
+
+      expect(find.byKey(const Key('child')), findsOneWidget);
+      expect(find.byType(Banner), findsNothing);
+    });
+  }
+
+  testWidgets('development builds still show the debug banner', (tester) async {
+    globalState.appEnv = 'dev';
     await pump(tester, safeMode: false);
 
-    expect(find.byKey(const Key('child')), findsOneWidget);
-    expect(find.byType(Banner), findsNothing);
+    expect(tester.widget<Banner>(find.byType(Banner)).message, 'DEBUG');
   });
 
-  testWidgets('a safe mode build is bannered on any channel', (tester) async {
-    await pump(tester, safeMode: true);
+  for (final channel in ['stable', 'pre', 'dev']) {
+    testWidgets('safe mode stays visible on $channel', (tester) async {
+      globalState.appEnv = channel;
+      await pump(tester, safeMode: true);
 
-    final banner = tester.widget<Banner>(find.byType(Banner));
-    expect(banner.message, 'SAFE MODE');
-    expect(find.byKey(const Key('child')), findsOneWidget);
-  });
+      final banner = tester.widget<Banner>(find.byType(Banner));
+      expect(banner.message, 'SAFE MODE');
+      expect(find.byKey(const Key('child')), findsOneWidget);
+    });
+  }
 }

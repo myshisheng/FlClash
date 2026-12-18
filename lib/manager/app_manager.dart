@@ -142,10 +142,10 @@ class AppEnvManager extends ConsumerWidget {
     if (safeMode) {
       return 'SAFE MODE';
     }
-    if (!globalState.isPre) {
+    if (globalState.appEnv != 'dev') {
       return null;
     }
-    return kDebugMode ? 'DEBUG' : globalState.appEnv.toUpperCase();
+    return kDebugMode ? 'DEBUG' : 'DEV';
   }
 
   @override
