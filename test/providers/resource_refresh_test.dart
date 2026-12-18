@@ -449,10 +449,17 @@ void main() {
       'a refresh keeps the SOCKS5 chain edited during the download',
       () async {
         const chain = SubscriptionChain(
-          server: 'hop.example.com',
-          port: 1080,
-          username: 'user',
-          password: 'a:b#c',
+          exits: [
+            Socks5Exit(server: 'backup.test', port: 1081),
+            Socks5Exit(
+              name: 'Primary',
+              server: 'hop.example.com',
+              port: 1080,
+              username: 'user',
+              password: 'a:b#c',
+            ),
+          ],
+          selectedIndex: 1,
           enabled: false,
         );
         await during(batch(), () async {

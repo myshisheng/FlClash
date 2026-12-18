@@ -1209,6 +1209,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get socks5Exit => 'Выход через SOCKS5';
 
   @override
+  String get addSocks5Exit => 'Добавить выход SOCKS5';
+
+  @override
+  String get selectSocks5Exit => 'Выбрать выход SOCKS5';
+
+  @override
+  String get socks5ExitProfileRequired => 'Сначала выберите обычный профиль';
+
+  @override
   String get socks5ExitDesc =>
       'Если эта опция включена, все прокси подключаются к сайтам через общий выход SOCKS5, а прямые подключения не меняются.';
 

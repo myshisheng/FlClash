@@ -11,6 +11,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.outboundMode => const OutboundModeCard(),
     DashboardWidget.vpnButton => const VpnCard(),
     DashboardWidget.networkTakeover => const NetworkTakeoverCard(),
+    DashboardWidget.socks5Exit => const Socks5ExitCard(),
     DashboardWidget.serviceStatus => const ServiceStatusCard(),
     DashboardWidget.profiles => const ProfilesCard(),
     DashboardWidget.proxyGroups => const ProxyGroupsCard(),
@@ -26,6 +27,7 @@ extension DashboardWidgetView on DashboardWidget {
     DashboardWidget.outboundMode => AppGlyphs.split,
     DashboardWidget.vpnButton => AppGlyphs.vpn,
     DashboardWidget.networkTakeover => AppGlyphs.shuffle,
+    DashboardWidget.socks5Exit => AppGlyphs.link,
     DashboardWidget.serviceStatus => AppGlyphs.radar,
     DashboardWidget.profiles => AppGlyphs.profiles,
     DashboardWidget.proxyGroups => AppGlyphs.nodeGroup,
@@ -43,6 +45,7 @@ extension DashboardWidgetView on DashboardWidget {
       DashboardWidget.outboundMode => appLocalizations.outboundMode,
       DashboardWidget.vpnButton => 'VPN',
       DashboardWidget.networkTakeover => appLocalizations.networkTakeover,
+      DashboardWidget.socks5Exit => appLocalizations.socks5Exit,
       DashboardWidget.serviceStatus => appLocalizations.serviceStatus,
       DashboardWidget.profiles => appLocalizations.profile,
       DashboardWidget.proxyGroups => appLocalizations.proxyGroup,
@@ -57,6 +60,7 @@ extension DashboardWidgetView on DashboardWidget {
     final appLocalizations = context.appLocalizations;
     return switch (this) {
       DashboardWidget.currentOutbound => appLocalizations.currentOutboundDesc,
+      DashboardWidget.socks5Exit => appLocalizations.socks5ExitDesc,
       DashboardWidget.connectionStats => appLocalizations.connectionStatsDesc,
       DashboardWidget.memoryInfo => appLocalizations.memoryInfoDesc,
       _ => null,

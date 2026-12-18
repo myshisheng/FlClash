@@ -127,6 +127,7 @@ void main() {
     expect(groups, lessThan(speed));
     expect(speed, lessThan(top(tester, find.text('Available to add'))));
     expect(addRow('Memory info'), findsOneWidget);
+    expect(addRow('SOCKS5 exit'), findsOneWidget);
     expect(find.byType(SortHandle), findsNothing);
     // The desktop-only card has no row on a phone.
     expect(addRow('Traffic takeover'), findsNothing);
@@ -626,12 +627,13 @@ void main() {
     ]);
     await pumpEditor(tester, size: const Size(412, 700));
     final position = positionOf(tester);
-    position.jumpTo(position.maxScrollExtent - 330);
+    final addSpeed = addRow('Network speed');
+    await Scrollable.ensureVisible(tester.element(addSpeed), alignment: 1);
     await tester.pump();
     final before = position.pixels;
     final speed = find.byType(NetworkSpeedCard);
 
-    await tester.tap(addRow('Network speed'));
+    await tester.tap(addSpeed);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
@@ -906,6 +908,7 @@ void main() {
         DashboardWidget.profiles,
         DashboardWidget.serviceStatus,
         DashboardWidget.outboundMode,
+        DashboardWidget.socks5Exit,
         DashboardWidget.memoryInfo,
         DashboardWidget.usageToday,
       ]),
@@ -914,6 +917,7 @@ void main() {
         [DashboardWidget.intranetIp, DashboardWidget.profiles],
         [DashboardWidget.serviceStatus, DashboardWidget.memoryInfo],
         [DashboardWidget.outboundMode],
+        [DashboardWidget.socks5Exit],
         [DashboardWidget.usageToday],
       ],
     );
@@ -1254,6 +1258,40 @@ void main() {
       await teardown(tester);
     });
   }
+
+  testWidgets('the wide grid edits the same exit card as the narrow layout', (
+    tester,
+  ) async {
+    seed(const [
+      DashboardWidget.currentOutbound,
+      DashboardWidget.networkTakeover,
+      DashboardWidget.profiles,
+    ]);
+    final original = saved();
+    const wide = Size(1220, 824);
+    await pumpDashboard(tester, platform: SupportPlatform.Windows, size: wide);
+    expect(find.byType(Socks5ExitCard), findsNothing);
+    await edit(tester);
+    await tester.tap(addRow('SOCKS5 exit'));
+    await settle(tester);
+    expect(saved(), const [
+      DashboardWidget.currentOutbound,
+      DashboardWidget.networkTakeover,
+      DashboardWidget.socks5Exit,
+      DashboardWidget.profiles,
+    ]);
+    final remove = find.byTooltip('Remove SOCKS5 exit');
+    expectHung(tester, remove, find.byType(Socks5ExitCard));
+    await tester.tap(remove);
+    await settle(tester);
+    expect(saved(), original);
+    await tester.tap(find.byTooltip('Done'));
+    await settle(tester);
+    expect(find.byType(Socks5ExitCard), findsNothing);
+    expect(addRow('SOCKS5 exit'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await teardown(tester);
+  });
 
   testWidgets('the wide grid swaps a cell for a card it does not show', (
     tester,

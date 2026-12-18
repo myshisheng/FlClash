@@ -1422,7 +1422,15 @@ void main() {
   });
 
   test('only enabled ordinary profiles apply their SOCKS5 chain', () {
-    const chain = SubscriptionChain(server: 'hop.example.com', port: 1080);
+    const primary = Socks5Exit(
+      name: 'Primary',
+      server: 'hop.example.com',
+      port: 1080,
+      username: 'user',
+      password: 'secret',
+    );
+    const backup = Socks5Exit(server: 'backup.test', port: 1081);
+    const chain = SubscriptionChain(exits: [backup, primary], selectedIndex: 1);
     const overrides = ProfileOverrides(subscriptionChain: chain);
     final subscription = Profile.normal(
       url: 'https://example.com/sub',
@@ -1434,16 +1442,29 @@ void main() {
     SubscriptionChain? active(Profile profile) =>
         container.read(profileOverridesProvider(profile.id)).subscriptionChain;
 
-    expect(active(subscription), chain);
-    expect(active(file), chain);
+    final effective = SubscriptionChain(exits: [primary.copyWith(name: '')]);
+    expect(active(subscription), effective);
+    expect(active(file), effective);
     expect(active(custom), isNull);
+    profiles.put(
+      subscription.copyWith.overrides(
+        subscriptionChain: chain
+            .replace(0, backup.copyWith(port: 2048))
+            .replace(1, primary.copyWith(name: 'Renamed')),
+      ),
+    );
+    expect(active(subscription), effective);
+    profiles.put(
+      subscription.copyWith.overrides(subscriptionChain: chain.select(0)),
+    );
+    expect(active(subscription), const SubscriptionChain(exits: [backup]));
     profiles.put(
       subscription.copyWith.overrides(
         subscriptionChain: chain.copyWith(enabled: false),
       ),
     );
     expect(active(subscription), isNull);
-    expect(active(file), chain);
+    expect(active(file), effective);
   });
 
   test(

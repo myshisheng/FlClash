@@ -18,9 +18,13 @@ _AppSettingProps _$AppSettingPropsFromJson(
   Map<String, dynamic> json,
 ) => _AppSettingProps(
   locale: json['locale'] as String?,
-  dashboardWidgets: json['dashboardWidgets'] == null
+  dashboardLayoutVersion:
+      (json['dashboardLayoutVersion'] as num?)?.toInt() ?? 1,
+  dashboardWidgets: _readDashboardWidgets(json, 'dashboardWidgets') == null
       ? defaultDashboardWidgets
-      : dashboardWidgetsFromJson(json['dashboardWidgets'] as List?),
+      : dashboardWidgetsFromJson(
+          _readDashboardWidgets(json, 'dashboardWidgets') as List?,
+        ),
   dashboardSlots: json['dashboardSlots'] == null
       ? defaultDashboardSlots
       : dashboardSlotsFromJson(json['dashboardSlots'] as List?),
@@ -112,6 +116,7 @@ _AppSettingProps _$AppSettingPropsFromJson(
 Map<String, dynamic> _$AppSettingPropsToJson(_AppSettingProps instance) =>
     <String, dynamic>{
       'locale': instance.locale,
+      'dashboardLayoutVersion': instance.dashboardLayoutVersion,
       'dashboardWidgets': instance.dashboardWidgets
           .map((e) => _$DashboardWidgetEnumMap[e]!)
           .toList(),
@@ -200,6 +205,7 @@ const _$DashboardWidgetEnumMap = {
   DashboardWidget.intranetIp: 'intranetIp',
   DashboardWidget.memoryInfo: 'memoryInfo',
   DashboardWidget.usageToday: 'usageToday',
+  DashboardWidget.socks5Exit: 'socks5Exit',
 };
 
 _RequestsViewProps _$RequestsViewPropsFromJson(Map<String, dynamic> json) =>

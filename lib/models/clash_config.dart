@@ -1991,19 +1991,25 @@ Map<String, Object?> _withLegacyTunOverride(Map<String, Object?> json) {
 }
 
 @Freezed(toStringOverride: false)
-abstract class SubscriptionChain with _$SubscriptionChain {
-  const SubscriptionChain._();
+abstract class Socks5Exit with _$Socks5Exit {
+  const Socks5Exit._();
 
-  const factory SubscriptionChain({
+  const factory Socks5Exit({
     required String server,
     required int port,
     @Default('') String username,
     @Default('') String password,
-    @Default(true) bool enabled,
-  }) = _SubscriptionChain;
+    @Default('') String name,
+  }) = _Socks5Exit;
 
-  factory SubscriptionChain.fromJson(Map<String, Object?> json) =>
-      _$SubscriptionChainFromJson(json);
+  factory Socks5Exit.fromJson(Map<String, Object?> json) =>
+      _$Socks5ExitFromJson(json);
+
+  String get address => server.contains(':') && !server.startsWith('[')
+      ? '[$server]:$port'
+      : '$server:$port';
+
+  String get label => name.trim().isEmpty ? address : name;
 
   Map<String, Object> get endpoint => {
     'server': server,
@@ -2013,7 +2019,61 @@ abstract class SubscriptionChain with _$SubscriptionChain {
   };
 
   @override
-  String toString() => 'SubscriptionChain(enabled: $enabled)';
+  String toString() => 'Socks5Exit(...)';
+}
+
+@Freezed(toStringOverride: false)
+abstract class SubscriptionChain with _$SubscriptionChain {
+  const SubscriptionChain._();
+
+  const factory SubscriptionChain({
+    @Default([]) List<Socks5Exit> exits,
+    @Default(0) int selectedIndex,
+    @Default(true) bool enabled,
+  }) = _SubscriptionChain;
+
+  factory SubscriptionChain.fromJson(Map<String, Object?> json) =>
+      _$SubscriptionChainFromJson(
+        !json.containsKey('exits') && json.containsKey('server')
+            ? {
+                'exits': [json],
+                'enabled': json['enabled'],
+              }
+            : json,
+      );
+
+  bool _has(int index) => index >= 0 && index < exits.length;
+
+  Socks5Exit? get selected => _has(selectedIndex) ? exits[selectedIndex] : null;
+
+  Socks5Exit? get active => enabled ? selected : null;
+
+  SubscriptionChain add(Socks5Exit value) => exits.isEmpty
+      ? SubscriptionChain(exits: [value])
+      : copyWith(exits: [...exits, value]);
+
+  SubscriptionChain select(int index) =>
+      _has(index) ? copyWith(selectedIndex: index) : this;
+
+  SubscriptionChain replace(int index, Socks5Exit value) =>
+      _has(index) ? copyWith(exits: [...exits]..[index] = value) : this;
+
+  SubscriptionChain? remove(int index) {
+    if (!_has(index)) return this;
+    if (exits.length == 1) return null;
+    final remaining = [...exits]..removeAt(index);
+    if (index == selectedIndex) {
+      return SubscriptionChain(exits: remaining, enabled: false);
+    }
+    return copyWith(
+      exits: remaining,
+      selectedIndex: index < selectedIndex ? selectedIndex - 1 : selectedIndex,
+    );
+  }
+
+  @override
+  String toString() =>
+      'SubscriptionChain(count: ${exits.length}, enabled: $enabled)';
 }
 
 @freezed

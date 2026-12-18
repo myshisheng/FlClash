@@ -18,7 +18,8 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.networkSpeed ||
     DashboardWidget.outboundMode ||
     DashboardWidget.vpnButton ||
-    DashboardWidget.networkTakeover => true,
+    DashboardWidget.networkTakeover ||
+    DashboardWidget.socks5Exit => true,
     DashboardWidget.serviceStatus ||
     DashboardWidget.profiles ||
     DashboardWidget.proxyGroups ||
@@ -33,7 +34,8 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.networkSpeed => heights.top,
     DashboardWidget.outboundMode ||
     DashboardWidget.vpnButton ||
-    DashboardWidget.networkTakeover => heights.control,
+    DashboardWidget.networkTakeover ||
+    DashboardWidget.socks5Exit => heights.control,
     DashboardWidget.serviceStatus ||
     DashboardWidget.profiles ||
     DashboardWidget.intranetIp ||
@@ -49,6 +51,7 @@ extension DashboardWidgetGrid on DashboardWidget {
     DashboardWidget.vpnButton ||
     DashboardWidget.networkTakeover => false,
     DashboardWidget.currentOutbound ||
+    DashboardWidget.socks5Exit ||
     DashboardWidget.serviceStatus ||
     DashboardWidget.profiles ||
     DashboardWidget.proxyGroups ||
@@ -83,6 +86,7 @@ extension DashboardWidgetGrid on DashboardWidget {
         const NetworkTakeoverTile(TakeoverSwitch.systemProxy),
         const NetworkTakeoverTile(TakeoverSwitch.tun),
       ),
+      DashboardWidget.socks5Exit => const Socks5ExitCard(),
       DashboardWidget.serviceStatus => WidthBuilder(
         builder: (context, width) {
           final scale = DashboardDensityScope.scaleOf(context);

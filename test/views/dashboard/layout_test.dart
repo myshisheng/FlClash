@@ -98,15 +98,21 @@ void main() {
       .position
       .maxScrollExtent;
 
-  testWidgets('the desktop fills the window with four rows, the controls '
-      'under the exit', (tester) async {
-    await pumpDashboard(tester, const Size(1220, 824));
+  testWidgets('the desktop fits the SOCKS5 exit in the control row', (
+    tester,
+  ) async {
+    await pumpDashboard(
+      tester,
+      const Size(1220, 824),
+      platform: SupportPlatform.Windows,
+    );
 
     final current = rectOf(tester, StatusCard);
     final upload = rectOf(tester, SpeedCard);
     final mode = rectOf(tester, OutboundModeBar);
     final systemProxy = tester.getRect(find.byType(NetworkTakeoverTile).first);
     final tun = tester.getRect(find.byType(NetworkTakeoverTile).last);
+    final exit = rectOf(tester, Socks5ExitCard);
     final intranet = rectOf(tester, IntranetIpCard);
     final profile = rectOf(tester, ProfilesCard);
     final service = rectOf(tester, ServiceStatusCard);
@@ -118,10 +124,16 @@ void main() {
     expect(current.width, closeTo(upload.width * 2 + 16, 0.01));
     expect(mode.top, current.bottom + 16);
     expect(mode.height, 64);
-    expect(mode.width, closeTo(current.width, 0.01));
-    expect(systemProxy.left, closeTo(upload.left, 0.01));
-    expect(tun.right, closeTo(upload.right + 16 + upload.width, 0.01));
-    expect(intranet.top, mode.bottom + 16);
+    expect(mode.left, current.left);
+    expect(mode.width, greaterThan(systemProxy.width));
+    expect(systemProxy.left, closeTo(mode.right + 16, 0.01));
+    expect(tun.left, closeTo(systemProxy.right + 16, 0.01));
+    expect(exit.top, mode.top);
+    expect(exit.height, mode.height);
+    expect(exit.width, closeTo(tun.width, 0.01));
+    expect(exit.left, closeTo(tun.right + 16, 0.01));
+    expect(exit.right, closeTo(upload.right + 16 + upload.width, 0.01));
+    expect(intranet.top, exit.bottom + 16);
     expect(intranet.height, 176);
     expect(profile.top, intranet.top);
     expect(profile.left, closeTo(intranet.right + 16, 0.01));
@@ -212,7 +224,9 @@ void main() {
     );
 
     expect(rectOf(tester, StatusCard).height, 208);
+    expect(find.byType(Socks5ExitCard), findsOneWidget);
     expect(find.byType(ConnectionsTableCard), findsOneWidget);
+    expect(scrollExtentOf(tester), 0);
     expect(tester.takeException(), isNull);
 
     await teardown(tester);
@@ -364,6 +378,7 @@ void main() {
     final upload = rectOf(tester, SpeedCard);
     final mode = rectOf(tester, OutboundModeBar);
     final tun = tester.getRect(find.byType(NetworkTakeoverTile).last);
+    final exit = rectOf(tester, Socks5ExitCard);
     final intranet = rectOf(tester, IntranetIpCard);
     final service = rectOf(tester, ServiceStatusCard);
 
@@ -371,7 +386,9 @@ void main() {
     expect(current.width, closeTo(upload.width * 2 + gap, 0.01));
     expect(mode.width, current.width);
     expect(tun.width, closeTo(upload.width, 0.01));
-    expect(intranet.top, tun.bottom + gap);
+    expect(exit.top, tun.bottom + gap);
+    expect(exit.size, mode.size);
+    expect(intranet.top, exit.bottom + gap);
     expect(service.top, intranet.top);
     expect(service.left, closeTo(intranet.right + gap, 0.01));
     expect(service.width, closeTo(upload.width, 0.01));
@@ -446,6 +463,7 @@ void main() {
     expect(card.left, 16);
     expect(card.right, 400 - 16);
     expect(find.byType(VpnCard), findsOneWidget);
+    expect(rectOf(tester, Socks5ExitCard).width, card.width);
     expect(find.byType(NetworkTakeoverCard), findsNothing);
 
     await teardown(tester);
@@ -458,8 +476,11 @@ void main() {
 
       final mode = rectOf(tester, OutboundModeBar);
       final vpn = rectOf(tester, VpnTile);
+      final exit = rectOf(tester, Socks5ExitCard);
       expect(vpn.width, closeTo(mode.width, 0.01));
       expect(vpn.height, mode.height);
+      expect(exit.top, vpn.top);
+      expect(exit.left, greaterThan(vpn.right));
       expect(find.byType(NetworkTakeoverTile), findsNothing);
       expect(find.byType(StatusCard), findsOneWidget);
       expect(find.byType(NetworkSpeedCard), findsNothing);

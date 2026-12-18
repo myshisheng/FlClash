@@ -132,10 +132,13 @@ ProfileOverrides profileOverrides(Ref ref, int? profileId) {
           patchClashConfigProvider.select(
             (state) => ProfileOverrides(
               tailscaleDialerProxy: profile?.overrides.tailscaleDialerProxy,
-              subscriptionChain: switch (profile?.overrides.subscriptionChain) {
-                final chain? when chain.enabled => chain,
-                _ => null,
-              },
+              subscriptionChain:
+                  switch (profile?.overrides.subscriptionChain?.active) {
+                    final exit? => SubscriptionChain(
+                      exits: [exit.copyWith(name: '')],
+                    ),
+                    null => null,
+                  },
               dns: state.dns,
               dnsOverrideKeys: state.dnsOverrideKeys.intersection(
                 DnsOverrideKey.normalProfileKeys,

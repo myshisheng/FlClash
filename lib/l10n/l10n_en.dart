@@ -1209,6 +1209,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get socks5Exit => 'SOCKS5 exit';
 
   @override
+  String get addSocks5Exit => 'Add SOCKS5 exit';
+
+  @override
+  String get selectSocks5Exit => 'Select SOCKS5 exit';
+
+  @override
+  String get socks5ExitProfileRequired => 'Select a regular profile first';
+
+  @override
   String get socks5ExitDesc =>
       'When enabled, all proxies reach sites through the same SOCKS5 exit without affecting direct connections.';
 

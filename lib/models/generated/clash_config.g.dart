@@ -711,21 +711,38 @@ Map<String, dynamic> _$ProfileTunToJson(_ProfileTun instance) =>
       'exclude-dst-port': instance.excludeDstPort,
     };
 
-_SubscriptionChain _$SubscriptionChainFromJson(Map<String, dynamic> json) =>
-    _SubscriptionChain(
-      server: json['server'] as String,
-      port: (json['port'] as num).toInt(),
-      username: json['username'] as String? ?? '',
-      password: json['password'] as String? ?? '',
-      enabled: json['enabled'] as bool? ?? true,
-    );
+_Socks5Exit _$Socks5ExitFromJson(Map<String, dynamic> json) => _Socks5Exit(
+  server: json['server'] as String,
+  port: (json['port'] as num).toInt(),
+  username: json['username'] as String? ?? '',
+  password: json['password'] as String? ?? '',
+  name: json['name'] as String? ?? '',
+);
 
-Map<String, dynamic> _$SubscriptionChainToJson(_SubscriptionChain instance) =>
+Map<String, dynamic> _$Socks5ExitToJson(_Socks5Exit instance) =>
     <String, dynamic>{
       'server': instance.server,
       'port': instance.port,
       'username': instance.username,
       'password': instance.password,
+      'name': instance.name,
+    };
+
+_SubscriptionChain _$SubscriptionChainFromJson(Map<String, dynamic> json) =>
+    _SubscriptionChain(
+      exits:
+          (json['exits'] as List<dynamic>?)
+              ?.map((e) => Socks5Exit.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+      selectedIndex: (json['selectedIndex'] as num?)?.toInt() ?? 0,
+      enabled: json['enabled'] as bool? ?? true,
+    );
+
+Map<String, dynamic> _$SubscriptionChainToJson(_SubscriptionChain instance) =>
+    <String, dynamic>{
+      'exits': instance.exits,
+      'selectedIndex': instance.selectedIndex,
       'enabled': instance.enabled,
     };
 

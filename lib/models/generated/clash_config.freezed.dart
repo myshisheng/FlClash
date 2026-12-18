@@ -5417,9 +5417,282 @@ as List<int>,
 
 
 /// @nodoc
+mixin _$Socks5Exit {
+
+ String get server; int get port; String get username; String get password; String get name;
+/// Create a copy of Socks5Exit
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$Socks5ExitCopyWith<Socks5Exit> get copyWith => _$Socks5ExitCopyWithImpl<Socks5Exit>(this as Socks5Exit, _$identity);
+
+  /// Serializes this Socks5Exit to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as Socks5Exit;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Socks5Exit&&(identical(other.server, _this.server) || other.server == _this.server)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.name, _this.name) || other.name == _this.name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as Socks5Exit;
+  return Object.hash(runtimeType,_this.server,_this.port,_this.username,_this.password,_this.name);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $Socks5ExitCopyWith<$Res>  {
+  factory $Socks5ExitCopyWith(Socks5Exit value, $Res Function(Socks5Exit) _then) = _$Socks5ExitCopyWithImpl;
+@useResult
+$Res call({
+ String server, int port, String username, String password, String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$Socks5ExitCopyWithImpl<$Res>
+    implements $Socks5ExitCopyWith<$Res> {
+  _$Socks5ExitCopyWithImpl(this._self, this._then);
+
+  final Socks5Exit _self;
+  final $Res Function(Socks5Exit) _then;
+
+/// Create a copy of Socks5Exit
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? server = null,Object? port = null,Object? username = null,Object? password = null,Object? name = null,}) {
+  return _then(Socks5Exit(
+server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
+as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
+as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [Socks5Exit].
+extension Socks5ExitPatterns on Socks5Exit {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _Socks5Exit value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _Socks5Exit() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _Socks5Exit value)  $default,){
+final _that = this;
+switch (_that) {
+case _Socks5Exit():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _Socks5Exit value)?  $default,){
+final _that = this;
+switch (_that) {
+case _Socks5Exit() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String server,  int port,  String username,  String password,  String name)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _Socks5Exit() when $default != null:
+return $default(_that.server,_that.port,_that.username,_that.password,_that.name);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String server,  int port,  String username,  String password,  String name)  $default,) {final _that = this;
+switch (_that) {
+case _Socks5Exit():
+return $default(_that.server,_that.port,_that.username,_that.password,_that.name);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String server,  int port,  String username,  String password,  String name)?  $default,) {final _that = this;
+switch (_that) {
+case _Socks5Exit() when $default != null:
+return $default(_that.server,_that.port,_that.username,_that.password,_that.name);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _Socks5Exit extends Socks5Exit {
+  const _Socks5Exit({required this.server, required this.port, this.username = '', this.password = '', this.name = ''}): super._();
+  factory _Socks5Exit.fromJson(Map<String, dynamic> json) => _$Socks5ExitFromJson(json);
+
+@override final  String server;
+@override final  int port;
+@override@JsonKey() final  String username;
+@override@JsonKey() final  String password;
+@override@JsonKey() final  String name;
+
+/// Create a copy of Socks5Exit
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$Socks5ExitCopyWith<_Socks5Exit> get copyWith => __$Socks5ExitCopyWithImpl<_Socks5Exit>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$Socks5ExitToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Socks5Exit&&(identical(other.server, server) || other.server == server)&&(identical(other.port, port) || other.port == port)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.name, name) || other.name == name));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,server,port,username,password,name);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class _$Socks5ExitCopyWith<$Res> implements $Socks5ExitCopyWith<$Res> {
+  factory _$Socks5ExitCopyWith(_Socks5Exit value, $Res Function(_Socks5Exit) _then) = __$Socks5ExitCopyWithImpl;
+@override @useResult
+$Res call({
+ String server, int port, String username, String password, String name
+});
+
+
+
+
+}
+/// @nodoc
+class __$Socks5ExitCopyWithImpl<$Res>
+    implements _$Socks5ExitCopyWith<$Res> {
+  __$Socks5ExitCopyWithImpl(this._self, this._then);
+
+  final _Socks5Exit _self;
+  final $Res Function(_Socks5Exit) _then;
+
+/// Create a copy of Socks5Exit
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? server = null,Object? port = null,Object? username = null,Object? password = null,Object? name = null,}) {
+  return _then(_Socks5Exit(
+server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
+as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
+as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
+as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SubscriptionChain {
 
- String get server; int get port; String get username; String get password; bool get enabled;
+ List<Socks5Exit> get exits; int get selectedIndex; bool get enabled;
 /// Create a copy of SubscriptionChain
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5433,14 +5706,14 @@ $SubscriptionChainCopyWith<SubscriptionChain> get copyWith => _$SubscriptionChai
 @override
 bool operator ==(Object other) {
   final _this = this as SubscriptionChain;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionChain&&(identical(other.server, _this.server) || other.server == _this.server)&&(identical(other.port, _this.port) || other.port == _this.port)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.password, _this.password) || other.password == _this.password)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionChain&&const DeepCollectionEquality().equals(other.exits, _this.exits)&&(identical(other.selectedIndex, _this.selectedIndex) || other.selectedIndex == _this.selectedIndex)&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SubscriptionChain;
-  return Object.hash(runtimeType,_this.server,_this.port,_this.username,_this.password,_this.enabled);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.exits),_this.selectedIndex,_this.enabled);
 }
 
 
@@ -5452,7 +5725,7 @@ abstract mixin class $SubscriptionChainCopyWith<$Res>  {
   factory $SubscriptionChainCopyWith(SubscriptionChain value, $Res Function(SubscriptionChain) _then) = _$SubscriptionChainCopyWithImpl;
 @useResult
 $Res call({
- String server, int port, String username, String password, bool enabled
+ List<Socks5Exit> exits, int selectedIndex, bool enabled
 });
 
 
@@ -5469,13 +5742,11 @@ class _$SubscriptionChainCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionChain
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? server = null,Object? port = null,Object? username = null,Object? password = null,Object? enabled = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? exits = null,Object? selectedIndex = null,Object? enabled = null,}) {
   return _then(SubscriptionChain(
-server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
-as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
-as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
-as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
-as String,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+exits: null == exits ? _self.exits : exits // ignore: cast_nullable_to_non_nullable
+as List<Socks5Exit>,selectedIndex: null == selectedIndex ? _self.selectedIndex : selectedIndex // ignore: cast_nullable_to_non_nullable
+as int,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -5561,10 +5832,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String server,  int port,  String username,  String password,  bool enabled)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<Socks5Exit> exits,  int selectedIndex,  bool enabled)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SubscriptionChain() when $default != null:
-return $default(_that.server,_that.port,_that.username,_that.password,_that.enabled);case _:
+return $default(_that.exits,_that.selectedIndex,_that.enabled);case _:
   return orElse();
 
 }
@@ -5582,10 +5853,10 @@ return $default(_that.server,_that.port,_that.username,_that.password,_that.enab
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String server,  int port,  String username,  String password,  bool enabled)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<Socks5Exit> exits,  int selectedIndex,  bool enabled)  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionChain():
-return $default(_that.server,_that.port,_that.username,_that.password,_that.enabled);case _:
+return $default(_that.exits,_that.selectedIndex,_that.enabled);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -5602,10 +5873,10 @@ return $default(_that.server,_that.port,_that.username,_that.password,_that.enab
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String server,  int port,  String username,  String password,  bool enabled)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<Socks5Exit> exits,  int selectedIndex,  bool enabled)?  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionChain() when $default != null:
-return $default(_that.server,_that.port,_that.username,_that.password,_that.enabled);case _:
+return $default(_that.exits,_that.selectedIndex,_that.enabled);case _:
   return null;
 
 }
@@ -5617,13 +5888,17 @@ return $default(_that.server,_that.port,_that.username,_that.password,_that.enab
 @JsonSerializable()
 
 class _SubscriptionChain extends SubscriptionChain {
-  const _SubscriptionChain({required this.server, required this.port, this.username = '', this.password = '', this.enabled = true}): super._();
+  const _SubscriptionChain({ List<Socks5Exit> exits = const [], this.selectedIndex = 0, this.enabled = true}): _exits = exits,super._();
   factory _SubscriptionChain.fromJson(Map<String, dynamic> json) => _$SubscriptionChainFromJson(json);
 
-@override final  String server;
-@override final  int port;
-@override@JsonKey() final  String username;
-@override@JsonKey() final  String password;
+ final  List<Socks5Exit> _exits;
+@override@JsonKey() List<Socks5Exit> get exits {
+  if (_exits is EqualUnmodifiableListView) return _exits;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_exits);
+}
+
+@override@JsonKey() final  int selectedIndex;
 @override@JsonKey() final  bool enabled;
 
 /// Create a copy of SubscriptionChain
@@ -5639,13 +5914,13 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionChain&&(identical(other.server, server) || other.server == server)&&(identical(other.port, port) || other.port == port)&&(identical(other.username, username) || other.username == username)&&(identical(other.password, password) || other.password == password)&&(identical(other.enabled, enabled) || other.enabled == enabled));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionChain&&const DeepCollectionEquality().equals(other.exits, _exits)&&(identical(other.selectedIndex, selectedIndex) || other.selectedIndex == selectedIndex)&&(identical(other.enabled, enabled) || other.enabled == enabled));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,server,port,username,password,enabled);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_exits),selectedIndex,enabled);
 }
 
 
@@ -5657,7 +5932,7 @@ abstract mixin class _$SubscriptionChainCopyWith<$Res> implements $SubscriptionC
   factory _$SubscriptionChainCopyWith(_SubscriptionChain value, $Res Function(_SubscriptionChain) _then) = __$SubscriptionChainCopyWithImpl;
 @override @useResult
 $Res call({
- String server, int port, String username, String password, bool enabled
+ List<Socks5Exit> exits, int selectedIndex, bool enabled
 });
 
 
@@ -5674,13 +5949,11 @@ class __$SubscriptionChainCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionChain
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? server = null,Object? port = null,Object? username = null,Object? password = null,Object? enabled = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? exits = null,Object? selectedIndex = null,Object? enabled = null,}) {
   return _then(_SubscriptionChain(
-server: null == server ? _self.server : server // ignore: cast_nullable_to_non_nullable
-as String,port: null == port ? _self.port : port // ignore: cast_nullable_to_non_nullable
-as int,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
-as String,password: null == password ? _self.password : password // ignore: cast_nullable_to_non_nullable
-as String,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+exits: null == exits ? _self._exits : exits // ignore: cast_nullable_to_non_nullable
+as List<Socks5Exit>,selectedIndex: null == selectedIndex ? _self.selectedIndex : selectedIndex // ignore: cast_nullable_to_non_nullable
+as int,enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

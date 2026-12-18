@@ -1176,6 +1176,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get socks5Exit => 'SOCKS5 出口';
 
   @override
+  String get addSocks5Exit => '添加 SOCKS5 出口';
+
+  @override
+  String get selectSocks5Exit => '选择 SOCKS5 出口';
+
+  @override
+  String get socks5ExitProfileRequired => '请先选择普通配置';
+
+  @override
   String get socks5ExitDesc => '开启后，所选代理会通过同一个 SOCKS5 出口访问网站，直连规则不受影响。';
 
   @override

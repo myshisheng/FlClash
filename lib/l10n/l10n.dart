@@ -2367,6 +2367,24 @@ abstract class AppLocalizations {
   /// **'SOCKS5 exit'**
   String get socks5Exit;
 
+  /// No description provided for @addSocks5Exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Add SOCKS5 exit'**
+  String get addSocks5Exit;
+
+  /// No description provided for @selectSocks5Exit.
+  ///
+  /// In en, this message translates to:
+  /// **'Select SOCKS5 exit'**
+  String get selectSocks5Exit;
+
+  /// No description provided for @socks5ExitProfileRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a regular profile first'**
+  String get socks5ExitProfileRequired;
+
   /// No description provided for @socks5ExitDesc.
   ///
   /// In en, this message translates to:

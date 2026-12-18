@@ -1223,6 +1223,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get socks5Exit => 'Sortie SOCKS5';
 
   @override
+  String get addSocks5Exit => 'Ajouter une sortie SOCKS5';
+
+  @override
+  String get selectSocks5Exit => 'Choisir une sortie SOCKS5';
+
+  @override
+  String get socks5ExitProfileRequired =>
+      'Sélectionnez d’abord un profil standard';
+
+  @override
   String get socks5ExitDesc =>
       'Si cette option est activée, tous les proxys accèdent aux sites via la même sortie SOCKS5 sans affecter les connexions directes.';
 

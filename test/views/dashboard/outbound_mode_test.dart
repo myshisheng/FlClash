@@ -184,6 +184,28 @@ void main() {
     expect(container.read(patchClashConfigProvider).mode, Mode.global);
   });
 
+  testWidgets('the narrow control row keeps the mode labels at large scale', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const DashboardDensityScope(
+        density: DashboardDensity.compact,
+        scale: 1.4,
+        child: SizedBox(height: 56 * 1.4, child: OutboundModeBar()),
+      ),
+      width: 256 * 1.4,
+      textScale: 1.4,
+    );
+    expect(find.byGlyph(AppGlyphs.split), findsNothing);
+    for (final mode in Mode.values) {
+      expect(find.text(mode.label), findsOneWidget);
+      expect(find.byGlyph(outboundModeGlyphOf(mode)), findsNothing);
+      expect(tester.getSize(buttonOf(mode)).width, greaterThan(44));
+    }
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('without a profile the card and the bar say everything goes '
       'direct instead of offering modes', (tester) async {
     container.dispose();

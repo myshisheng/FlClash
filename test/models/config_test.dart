@@ -253,6 +253,71 @@ void main() {
       ]);
     });
 
+    test('the exit upgrades each saved default once, even after removal', () {
+      for (final (before, defaults, control) in [
+        (
+          [
+            'currentOutbound',
+            'networkSpeed',
+            'outboundMode',
+            'vpnButton',
+            'networkTakeover',
+            'intranetIp',
+            'serviceStatus',
+            'profiles',
+            'proxyGroups',
+            'connectionStats',
+          ],
+          defaultDashboardWidgets,
+          DashboardWidget.networkTakeover,
+        ),
+        (
+          [
+            'currentOutbound',
+            'networkSpeed',
+            'outboundMode',
+            'profiles',
+            'proxyGroups',
+          ],
+          androidDefaultDashboardWidgets,
+          DashboardWidget.outboundMode,
+        ),
+      ]) {
+        final upgraded = AppSettingProps.fromJson({'dashboardWidgets': before});
+        expect(upgraded.dashboardWidgets, defaults);
+        expect(
+          defaults[defaults.indexOf(control) + 1],
+          DashboardWidget.socks5Exit,
+        );
+        final removed = upgraded.copyWith(
+          dashboardWidgets: [...defaults]..remove(DashboardWidget.socks5Exit),
+        );
+        expect(roundTrip(removed.toJson, AppSettingProps.fromJson), removed);
+        final customGrid = AppSettingProps.fromJson({
+          'dashboardWidgets': before,
+          'dashboardSlots': [
+            'intranetIp',
+            'profiles',
+            'memoryInfo',
+            'usageToday',
+          ],
+        });
+        expect(customGrid.toJson()['dashboardWidgets'], before);
+      }
+    });
+
+    test('an ordered custom dashboard does not acquire an exit', () {
+      const saved = [
+        'currentOutbound',
+        'outboundMode',
+        'networkSpeed',
+        'profiles',
+        'proxyGroups',
+      ];
+      final restored = AppSettingProps.fromJson({'dashboardWidgets': saved});
+      expect(restored.toJson()['dashboardWidgets'], saved);
+    });
+
     test('the old default dashboard becomes the new one', () {
       final restored = AppSettingProps.fromJson({
         'dashboardWidgets': [

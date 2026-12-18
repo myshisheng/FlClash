@@ -414,8 +414,8 @@ void _applyProviders(
   final profile = Map<String, dynamic>.from(rawConfig['profile'] ?? const {});
   profile['store-selected'] = false;
   profile.remove('socks5-exit');
-  if (data.overrides.subscriptionChain case final chain? when chain.enabled) {
-    profile['socks5-exit'] = chain.endpoint;
+  if (data.overrides.subscriptionChain?.active case final exit?) {
+    profile['socks5-exit'] = exit.endpoint;
   }
   rawConfig['profile'] = profile;
   rawConfig['geox-url'] = realPatchConfig.geoXUrl.raw;

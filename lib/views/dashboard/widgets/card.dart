@@ -570,6 +570,7 @@ class DashboardSwitchRow extends StatelessWidget {
     this.color,
     this.onTap,
     this.showIcon = true,
+    this.chevron = false,
   });
 
   final Glyph glyph;
@@ -583,8 +584,11 @@ class DashboardSwitchRow extends StatelessWidget {
   final Color? color;
   final VoidCallback? onTap;
   final bool showIcon;
+  final bool chevron;
 
   static const _gap = 12.0;
+  static const chevronSize = 16.0;
+  static const chevronSpace = chevronSize + _gap;
 
   /// Whether each of [titles] fits beside the icon in rows [width] wide, so
   /// sibling rows can drop their icons together before a title is cut short.
@@ -673,6 +677,12 @@ class DashboardSwitchRow extends StatelessWidget {
               ],
             ),
           ),
+          if (chevron)
+            GlyphIcon(
+              AppGlyphs.chevronDown,
+              size: chevronSize,
+              color: colorScheme.onSurfaceVariant,
+            ),
           DashboardSwitch(
             value: value,
             onChanged: onChanged,

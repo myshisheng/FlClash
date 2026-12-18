@@ -125,6 +125,8 @@ class OutboundModeBar extends ConsumerWidget {
   const OutboundModeBar({super.key});
 
   static const _inset = 8.0;
+  static const _buttonWithIcon = 96.0;
+  static const _heading = 152.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -136,6 +138,8 @@ class OutboundModeBar extends ConsumerWidget {
     final outer = dashboardCardRadius(density) - _inset;
     final style = AppTextStyle.subheadline.of(context, emphasized: true);
     final noProfile = _hasNoProfile(ref);
+    final scale = DashboardDensityScope.scaleOf(context);
+    final buttonsWidth = _buttonWithIcon * Mode.values.length * scale;
     return DashboardCard(
       semanticLabel: appLocalizations.outboundMode,
       padding: EdgeInsetsDirectional.fromSTEB(
@@ -148,20 +152,22 @@ class OutboundModeBar extends ConsumerWidget {
         builder: (context, constraints) => Row(
           spacing: 16,
           children: [
-            GlyphIcon(
-              AppGlyphs.split,
-              size: 18,
-              color: context.colorScheme.onSurfaceVariant,
-            ),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: constraints.maxWidth / 4),
-              child: Text(
-                appLocalizations.outbound,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: DashboardText.cardTitle(context),
+            if (constraints.maxWidth >= buttonsWidth + _heading * scale) ...[
+              GlyphIcon(
+                AppGlyphs.split,
+                size: 18,
+                color: context.colorScheme.onSurfaceVariant,
               ),
-            ),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: constraints.maxWidth / 4),
+                child: Text(
+                  appLocalizations.outbound,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: DashboardText.cardTitle(context),
+                ),
+              ),
+            ],
             Expanded(
               child: noProfile
                   ? _NoProfileNote(
@@ -186,11 +192,12 @@ class OutboundModeBar extends ConsumerWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 spacing: 6,
                                 children: [
-                                  GlyphIcon(
-                                    outboundModeGlyphOf(item),
-                                    size: 18,
-                                    color: foreground,
-                                  ),
+                                  if (constraints.maxWidth >= buttonsWidth)
+                                    GlyphIcon(
+                                      outboundModeGlyphOf(item),
+                                      size: 18,
+                                      color: foreground,
+                                    ),
                                   Flexible(
                                     child: Text(
                                       item.label,

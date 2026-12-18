@@ -465,7 +465,8 @@ enum DashboardWidget {
   connectionStats,
   intranetIp,
   memoryInfo,
-  usageToday;
+  usageToday,
+  socks5Exit;
 
   final List<SupportPlatform> platforms;
 

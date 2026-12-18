@@ -1179,6 +1179,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get socks5Exit => 'SOCKS5 출구';
 
   @override
+  String get addSocks5Exit => 'SOCKS5 출구 추가';
+
+  @override
+  String get selectSocks5Exit => 'SOCKS5 출구 선택';
+
+  @override
+  String get socks5ExitProfileRequired => '먼저 일반 프로필을 선택하세요';
+
+  @override
   String get socks5ExitDesc =>
       '켜면 모든 프록시가 동일한 SOCKS5 출구를 통해 사이트에 연결하며, 직접 연결에는 영향을 주지 않습니다.';
 

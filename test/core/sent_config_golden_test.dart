@@ -135,10 +135,17 @@ final _patch = defaultClashConfig.copyWith(
 const _overrides = ProfileOverrides(
   tailscaleDialerProxy: 'g',
   subscriptionChain: SubscriptionChain(
-    server: 'exit.test',
-    port: 1080,
-    username: 'user',
-    password: 'sample',
+    exits: [
+      Socks5Exit(server: 'backup.test', port: 1081),
+      Socks5Exit(
+        name: 'Primary',
+        server: 'exit.test',
+        port: 1080,
+        username: 'user',
+        password: 'sample',
+      ),
+    ],
+    selectedIndex: 1,
   ),
   dns: _dns,
   dnsOverrideKeys: {...DnsOverrideKey.values},

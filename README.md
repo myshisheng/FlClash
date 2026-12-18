@@ -61,7 +61,9 @@ FlClash starts the core only after the disclaimer is accepted. Where nobody can 
 
 ## Usage
 
-**Use one SOCKS5 exit for a subscription.** Right-click or long-press the profile and open its extension settings. Enable the SOCKS5 exit under proxy chaining, save the endpoint, and apply the active profile. Traffic goes through the selected proxy, then the exit. Direct rules stay direct. Turning it off or refreshing the subscription keeps the saved endpoint.
+**Choose a SOCKS5 exit for a subscription.** Tap **SOCKS5 exit** on the dashboard and save a server and port. The first exit turns on automatically. Tap the card again to add more exits with **+** or select one by name. With the switch on, traffic goes through the selected proxy and then the chosen SOCKS5 exit. With it off, traffic exits at the proxy. Direct rules stay direct. Refreshing the subscription preserves the list, selection, and switch state.
+
+You can also manage exits under proxy chaining in the profile’s extension settings. If you customized the dashboard, use its editor to add the card.
 
 **Import a profile from a link.** Opening a link in this form imports the subscription into FlClash. The `clashmeta://`
 and `flclash://` schemes work the same way.

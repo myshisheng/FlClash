@@ -8,6 +8,7 @@ export 'outbound_mode.dart';
 export 'profiles.dart';
 export 'proxy_groups.dart';
 export 'service_status.dart';
+export 'socks5_exit.dart';
 export 'status_card.dart';
 export 'traffic.dart';
 export 'usage_today.dart';

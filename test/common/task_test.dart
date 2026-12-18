@@ -165,11 +165,22 @@ void main() {
   test(
     'the local SOCKS5 exit only changes the runtime profile section',
     () async {
-      const chain = SubscriptionChain(
+      const backup = Socks5Exit(
+        server: 'backup.test',
+        port: 1081,
+        username: 'backup-user',
+        password: 'unused-secret',
+      );
+      const primary = Socks5Exit(
+        name: 'Saved label',
         server: 'exit.test',
         port: 1080,
         username: '001',
         password: 'p@ss:# 123',
+      );
+      const chain = SubscriptionChain(
+        exits: [backup, primary],
+        selectedIndex: 1,
       );
       const raw = {
         'profile': {
@@ -207,18 +218,25 @@ void main() {
       );
       final on = await build(chain);
       final config = loadYaml(on.yaml) as YamlMap;
-      expect(config['profile']['socks5-exit'], chain.endpoint);
-      expect(on.overlay!['profile']['socks5-exit'], chain.endpoint);
+      expect(config['profile']['socks5-exit'], primary.endpoint);
+      expect(on.overlay!['profile']['socks5-exit'], primary.endpoint);
+      expect(on.yaml, isNot(contains(primary.name)));
+      expect(on.yaml, isNot(contains(backup.server)));
+      expect(on.yaml, isNot(contains(backup.password)));
       expect(config['profile']['store-fake-ip'], isTrue);
       for (final key in ['proxies', 'proxy-groups', 'rules']) {
         expect(config[key], raw[key]);
       }
-      expect(chain.toString(), isNot(contains(chain.password)));
+      final switched = await build(chain.select(0));
+      expect(switched.md5, isNot(on.md5));
+      expect(switched.overlay!['profile']['socks5-exit'], backup.endpoint);
+      expect(switched.yaml, isNot(contains(primary.password)));
       final off = await build(chain.copyWith(enabled: false));
       expect(off.md5, isNot(on.md5));
       expect(off.yaml, (await build(null)).yaml);
+      expect(off.yaml, (await build(chain.copyWith(selectedIndex: -1))).yaml);
       expect(off.yaml, isNot(contains('socks5-exit')));
-      expect(off.yaml, isNot(contains(chain.password)));
+      expect(off.yaml, isNot(contains(primary.password)));
       expect(off.overlay!['profile'], isNot(contains('socks5-exit')));
     },
   );

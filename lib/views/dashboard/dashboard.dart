@@ -26,8 +26,7 @@ const _dimAlpha = 0.55;
 const _dimDuration = Duration(milliseconds: 200);
 
 /// The phone lists the saved cards, a mid-width window flows them into two
-/// columns, and a wide one keeps a fixed grid whose third row is the saved
-/// cells.
+/// columns, and a wide one keeps a fixed grid with a row of saved cells.
 enum _Layout {
   phone,
   flow,
@@ -204,8 +203,7 @@ class _FlowDashboard extends ConsumerWidget {
 
 /// Four columns fill the window, the tables taking what the rows above them
 /// leave; a window too short for the tables gets the summary cards instead,
-/// so no list scrolls inside a page that scrolls. An edit swaps the cards of
-/// the third row and leaves every other card where it is.
+/// so no list scrolls inside a page that scrolls.
 class _DesktopDashboard extends ConsumerWidget {
   const _DesktopDashboard({
     required this.platform,
@@ -234,6 +232,74 @@ class _DesktopDashboard extends ConsumerWidget {
     ),
   ]);
 
+  Widget _tables() => Row(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: gap,
+    children: const [
+      Expanded(flex: 3, child: RepaintBoundary(child: ConnectionsTableCard())),
+      Expanded(flex: 2, child: RepaintBoundary(child: ProxyGroupsCard())),
+    ],
+  );
+
+  void _setExitVisible(WidgetRef ref, bool visible) {
+    ref.read(appSettingProvider.notifier).update((state) {
+      final cards = [...state.dashboardWidgets]
+        ..remove(DashboardWidget.socks5Exit);
+      if (visible) {
+        final after = cards.lastIndexWhere(
+          (item) => switch (item) {
+            DashboardWidget.outboundMode ||
+            DashboardWidget.networkTakeover ||
+            DashboardWidget.vpnButton => true,
+            _ => false,
+          },
+        );
+        cards.insert(
+          after < 0 ? cards.length : after + 1,
+          DashboardWidget.socks5Exit,
+        );
+      }
+      return state.copyWith(dashboardWidgets: cards);
+    });
+  }
+
+  Widget _controls(WidgetRef ref, bool showExit, double column) {
+    Widget fixed(Widget card) => _Dimmed(
+      dimmed: editing,
+      child: RepaintBoundary(child: card),
+    );
+    final withExit = showExit || editing;
+    final mode = fixed(const OutboundModeBar());
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: gap,
+      children: [
+        if (withExit)
+          Expanded(flex: 3, child: mode)
+        else
+          SizedBox(width: column * 2 + gap, child: mode),
+        if (DashboardWidget.networkTakeover.platforms.contains(platform))
+          for (final kind in TakeoverSwitch.values)
+            Expanded(flex: 2, child: fixed(NetworkTakeoverTile(kind)))
+        else
+          Expanded(flex: 3, child: fixed(const VpnTile())),
+        if (withExit)
+          Expanded(
+            flex: 2,
+            child: showExit
+                ? AbsorbPointer(
+                    absorbing: editing,
+                    child: const RepaintBoundary(child: Socks5ExitCard()),
+                  )
+                : DashboardEditRow(
+                    item: DashboardWidget.socks5Exit,
+                    onAdd: () => _setExitVisible(ref, true),
+                  ),
+          ),
+      ],
+    );
+  }
+
   List<Widget> _replaceBadges(
     BuildContext context, {
     required List<DashboardWidget> slots,
@@ -241,6 +307,8 @@ class _DesktopDashboard extends ConsumerWidget {
     required double top,
     required double start,
     required double column,
+    required VoidCallback? removeExit,
+    required double exitTop,
   }) {
     final badgeStart =
         start + DashboardEditBadge.overhang - DashboardEditBadge.size;
@@ -282,6 +350,18 @@ class _DesktopDashboard extends ConsumerWidget {
         start: badgeStart + column * 2 + gap,
         child: const StatusSettingsBadge(),
       ),
+      if (removeExit != null)
+        PositionedDirectional(
+          top: exitTop - DashboardEditBadge.overhang,
+          start: badgeStart + column * _gridColumns + gap * (_gridColumns - 1),
+          child: DashboardEditBadge(
+            glyph: AppGlyphs.remove,
+            tooltip:
+                '${context.appLocalizations.remove} ${context.appLocalizations.socks5Exit}',
+            color: context.colorScheme.destructive,
+            onPressed: removeExit,
+          ),
+        ),
       for (final (index, slot) in slots.indexed) slotBadges(index, slot),
     ];
   }
@@ -293,6 +373,11 @@ class _DesktopDashboard extends ConsumerWidget {
     final heights = DashboardRowHeights(density, scale);
     final slots = ref.watch(
       appSettingProvider.select((state) => state.dashboardSlots),
+    );
+    final showExit = ref.watch(
+      appSettingProvider.select(
+        (state) => state.dashboardWidgets.contains(DashboardWidget.socks5Exit),
+      ),
     );
     final base = _desktopPaddingOf(context);
     final tablesHeight = connectionsTableMinHeight(density, scale);
@@ -322,18 +407,12 @@ class _DesktopDashboard extends ConsumerWidget {
           dimmed: editing,
           child: SizedBox(height: height, child: child),
         );
-        final switches =
-            DashboardWidget.networkTakeover.platforms.contains(platform)
-            ? const [
-                (1, NetworkTakeoverTile(TakeoverSwitch.systemProxy)),
-                (1, NetworkTakeoverTile(TakeoverSwitch.tun)),
-              ]
-            : const [(2, VpnTile())];
         final summaries = row(const [
           (2, ConnectionStatsCard()),
           (2, ProxyGroupsSummaryCard()),
         ]);
-        final cellsTop = padding.top + heights.top + heights.control + gap * 2;
+        final controlsTop = padding.top + heights.top + gap;
+        final cellsTop = controlsTop + heights.control + gap;
         final rowsHeight = cellsTop + heights.middle + gap + padding.bottom;
         final tablesFit = constraints.maxHeight >= rowsHeight + tablesHeight;
         final fills = constraints.maxHeight >= rowsHeight + heights.summary;
@@ -350,9 +429,9 @@ class _DesktopDashboard extends ConsumerWidget {
                     spacing: gap,
                     children: [
                       SizedBox(height: heights.top, child: _topRow(row)),
-                      fixed(
-                        heights.control,
-                        row([(2, const OutboundModeBar()), ...switches]),
+                      SizedBox(
+                        height: heights.control,
+                        child: _controls(ref, showExit, column),
                       ),
                       SizedBox(
                         height: heights.middle,
@@ -366,27 +445,7 @@ class _DesktopDashboard extends ConsumerWidget {
                       ),
                       if (tablesFit)
                         Expanded(
-                          child: _Dimmed(
-                            dimmed: editing,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: gap,
-                              children: const [
-                                Expanded(
-                                  flex: 3,
-                                  child: RepaintBoundary(
-                                    child: ConnectionsTableCard(),
-                                  ),
-                                ),
-                                Expanded(
-                                  flex: 2,
-                                  child: RepaintBoundary(
-                                    child: ProxyGroupsCard(),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          child: _Dimmed(dimmed: editing, child: _tables()),
                         )
                       else if (fills)
                         Expanded(
@@ -405,6 +464,10 @@ class _DesktopDashboard extends ConsumerWidget {
                     top: cellsTop,
                     start: padding.start,
                     column: column,
+                    removeExit: showExit
+                        ? () => _setExitVisible(ref, false)
+                        : null,
+                    exitTop: controlsTop,
                   ),
               ],
             ),

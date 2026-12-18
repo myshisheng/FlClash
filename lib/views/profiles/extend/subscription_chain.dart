@@ -4,25 +4,32 @@ import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/features/form/form.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class SubscriptionChainContent extends ConsumerWidget {
-  const SubscriptionChainContent({super.key});
+  const SubscriptionChainContent({super.key, this.onChanged});
+
+  final ValueChanged<SubscriptionChain?>? onChanged;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.appLocalizations;
     final profileId = ProfileIdProvider.of(context)!.profileId;
-    final chain = ref.watch(
-      profileProvider(
-        profileId,
-      ).select((state) => state?.overrides.subscriptionChain),
-    );
+    final provider = profileProvider(
+      profileId,
+    ).select((state) => state?.overrides.subscriptionChain);
+    final chain = ref.watch(provider) ?? const SubscriptionChain();
+    final quickChange = onChanged;
 
     void update(SubscriptionChain? value) {
+      if (quickChange != null) {
+        quickChange(value);
+        return;
+      }
       ref
           .read(profilesProvider.notifier)
           .updateProfile(
@@ -31,71 +38,165 @@ class SubscriptionChainContent extends ConsumerWidget {
           );
     }
 
-    Future<void> edit() async {
-      final result = await showFormSheet<({SubscriptionChain? chain})>(
-        context: context,
-        builder: (_) => _ExitForm(chain: chain),
+    void applyEdit(int? index, Socks5Exit? exit) {
+      final current = ref.read(provider) ?? const SubscriptionChain();
+      if (index == null) {
+        if (exit != null) update(current.add(exit));
+      } else if (current.exits.elementAtOrNull(index) == chain.exits[index]) {
+        update(
+          exit == null ? current.remove(index) : current.replace(index, exit),
+        );
+      }
+    }
+
+    Future<void> edit([int? index]) async {
+      final result = await showSocks5ExitForm(
+        context,
+        exit: index == null ? null : chain.exits[index],
       );
       if (result != null && context.mounted) {
-        update(result.chain);
+        applyEdit(index, result.exit);
+      }
+    }
+
+    void toggle(bool enabled) {
+      if (chain.exits.isEmpty) {
+        edit();
+      } else {
+        update(chain.copyWith(enabled: enabled));
       }
     }
 
     return SliverPadding(
       padding: context.listInsets.page(),
-      sliver: SliverToBoxAdapter(
-        child: generateSection(
-          title: l.subscriptionChain,
-          footer: l.socks5ExitDesc,
-          items: [
-            ListItem.toggle(
+      sliver: generateSliverSection<(int, Socks5Exit)?>(
+        title: l.subscriptionChain,
+        footer: l.socks5ExitDesc,
+        actions: [
+          IconButtonData(
+            glyph: AppGlyphs.addCircle,
+            tooltip: l.addSocks5Exit,
+            onPressed: edit,
+          ),
+        ],
+        items: [if (quickChange == null) null, ...chain.exits.indexed],
+        itemBuilder: (item) {
+          if (item == null) {
+            return ListItem.toggle(
               title: Text(l.socks5Exit),
-              value: chain?.enabled ?? false,
-              onChanged: (enabled) {
-                if (chain == null) {
-                  edit();
-                } else {
-                  update(chain.copyWith(enabled: enabled));
-                }
-              },
-            ),
-            if (chain != null)
-              ListItem(
-                title: Text(l.server),
-                subtitle: Text(
-                  chain.server.contains(':')
-                      ? '[${chain.server}]:${chain.port}'
-                      : '${chain.server}:${chain.port}',
-                ),
-                onTap: edit,
-              ),
-          ],
-        ),
+              value: chain.active != null,
+              onChanged: chain.exits.isNotEmpty && chain.selected == null
+                  ? null
+                  : toggle,
+            );
+          }
+          final (index, exit) = item;
+          return _ExitItem(
+            exit: exit,
+            selected: index == chain.selectedIndex,
+            onSelect: () {
+              update(chain.select(index));
+              if (quickChange != null) Navigator.of(context).pop();
+            },
+            onEdit: () => edit(index),
+            onDelete: () async {
+              if (await _confirmDelete(context, exit) && context.mounted) {
+                applyEdit(index, null);
+              }
+            },
+          );
+        },
       ),
     );
   }
 }
 
-class _ExitForm extends StatefulWidget {
-  const _ExitForm({required this.chain});
+class _ExitItem extends StatelessWidget {
+  const _ExitItem({
+    required this.exit,
+    required this.selected,
+    required this.onSelect,
+    required this.onEdit,
+    required this.onDelete,
+  });
 
-  final SubscriptionChain? chain;
+  final Socks5Exit exit;
+  final bool selected;
+  final VoidCallback onSelect;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.appLocalizations;
+    return ContextMenuRegion(
+      menuItems: [
+        PopupMenuItem(glyph: AppGlyphs.edit, label: l.edit, onPressed: onEdit),
+        PopupMenuItem(
+          danger: true,
+          glyph: AppGlyphs.delete,
+          label: l.delete,
+          onPressed: onDelete,
+        ),
+      ],
+      child: DecorationListItem(
+        isSelected: selected,
+        leading: SelectionCheck(visible: selected),
+        title: Text(exit.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: exit.name.trim().isEmpty
+            ? null
+            : Text(exit.address, maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: DetailButton(
+          glyph: AppGlyphs.edit,
+          tooltip: l.edit,
+          onPressed: onEdit,
+        ),
+        onPressed: onSelect,
+      ),
+    );
+  }
+}
+
+Future<bool> _confirmDelete(BuildContext context, Socks5Exit exit) async {
+  final l = context.appLocalizations;
+  return await dialogs.showMessage(
+        message: TextSpan(text: l.deleteTip(exit.label)),
+        destructive: true,
+        confirmText: l.delete,
+      ) ==
+      true;
+}
+
+Future<({Socks5Exit? exit})?> showSocks5ExitForm(
+  BuildContext context, {
+  Socks5Exit? exit,
+}) => showFormSheet<({Socks5Exit? exit})>(
+  context: context,
+  builder: (_) => _ExitForm(exit: exit),
+);
+
+class _ExitForm extends StatefulWidget {
+  const _ExitForm({required this.exit});
+
+  final Socks5Exit? exit;
 
   @override
   State<_ExitForm> createState() => _ExitFormState();
 }
 
 class _ExitFormState extends State<_ExitForm> {
-  late final _server = TextEditingController(text: widget.chain?.server);
+  late final _name = TextEditingController(text: widget.exit?.name);
+  late final _server = TextEditingController(text: widget.exit?.server);
   late final _port = TextEditingController(
-    text: widget.chain?.port.toString() ?? '1080',
+    text: widget.exit?.port.toString() ?? '1080',
   );
-  late final _username = TextEditingController(text: widget.chain?.username);
-  late final _password = TextEditingController(text: widget.chain?.password);
+  late final _username = TextEditingController(text: widget.exit?.username);
+  late final _password = TextEditingController(text: widget.exit?.password);
   var _attempted = false;
 
   @override
   void dispose() {
+    _name.dispose();
     _server.dispose();
     _port.dispose();
     _username.dispose();
@@ -127,25 +228,19 @@ class _ExitFormState extends State<_ExitForm> {
       setState(() => _attempted = true);
       return;
     }
-    final chain = SubscriptionChain(
+    final exit = Socks5Exit(
+      name: _name.text.trim(),
       server: _server.text.trim(),
       port: int.parse(_port.text),
       username: _username.text,
       password: _password.text,
-      enabled: widget.chain?.enabled ?? true,
     );
-    Navigator.of(context).pop((chain: chain));
+    Navigator.of(context).pop((exit: exit));
   }
 
   Future<void> _delete() async {
-    final l = context.appLocalizations;
-    final confirmed = await dialogs.showMessage(
-      message: TextSpan(text: l.deleteTip(l.socks5Exit)),
-      destructive: true,
-      confirmText: l.delete,
-    );
-    if (confirmed == true && mounted) {
-      Navigator.of(context).pop((chain: null));
+    if (await _confirmDelete(context, widget.exit!) && mounted) {
+      Navigator.of(context).pop((exit: null));
     }
   }
 
@@ -156,12 +251,21 @@ class _ExitFormState extends State<_ExitForm> {
         ? _issues()
         : const <TextEditingController, String>{};
     return FormPage(
-      title: l.socks5Exit,
+      title: widget.exit == null ? l.addSocks5Exit : l.socks5Exit,
       onSave: _save,
       error: issues.values.firstOrNull,
       children: [
         generateSection(
           items: [
+            FormRow(
+              title: l.name,
+              trailing: FormRowTextField(
+                controller: _name,
+                hintText: l.optional,
+                textInputAction: TextInputAction.next,
+                inputFormatters: TextInputLimits.limit(TextInputLimits.name),
+              ),
+            ),
             FormRow(
               title: l.server,
               invalid: issues.containsKey(_server),
@@ -215,7 +319,7 @@ class _ExitFormState extends State<_ExitForm> {
             ),
           ],
         ),
-        if (widget.chain != null)
+        if (widget.exit != null)
           generateSection(
             items: [
               FormRow(

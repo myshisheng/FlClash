@@ -1179,6 +1179,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get socks5Exit => 'SOCKS5 出口';
 
   @override
+  String get addSocks5Exit => 'SOCKS5 出口を追加';
+
+  @override
+  String get selectSocks5Exit => 'SOCKS5 出口を選択';
+
+  @override
+  String get socks5ExitProfileRequired => '先に通常のプロファイルを選択してください';
+
+  @override
   String get socks5ExitDesc =>
       'オンにすると、すべてのプロキシが共通の SOCKS5 出口経由でサイトに接続し、直接接続には影響しません。';
 
